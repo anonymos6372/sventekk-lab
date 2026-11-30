@@ -1376,6 +1376,29 @@ textarea:focus {
   padding-left: 12px;
 }
 
+.chat-dock-btn.has-unread {
+  border-color: rgba(255, 107, 0, 0.85);
+  box-shadow: 4px 0 26px rgba(255, 107, 0, 0.38);
+}
+
+.chat-unread-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff4d4d;
+  border: 2px solid #101018;
+  box-shadow: 0 0 10px #ff4d4d, 0 0 16px rgba(255, 107, 0, 0.8);
+  animation: chatUnreadPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes chatUnreadPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.78; }
+}
+
 body.chat-open .chat-dock-btn {
   opacity: 0;
   pointer-events: none;

@@ -2,18 +2,18 @@
    1. PRESETS & AUDIO-STATUS
    ========================================================================= */
 const KICK_PRESETS = {
-  soft:       { label: 'SOFT KICK',   start: 165, end: 46, punch: 4,  tail: 0.9, crunch: 0.00, drive: 2.0,  dauer: 0.45 },
-  hard:       { label: 'HARD KICK',   start: 240, end: 45, punch: 6,  tail: 1.0, crunch: 0.15, drive: 5.5,  dauer: 0.50 },
-  industrial: { label: 'INDUSTRIAL',  start: 330, end: 42, punch: 9,  tail: 1.8, crunch: 0.65, drive: 12.0, dauer: 0.65 },
-  gabber:     { label: 'GABBER',      start: 410, end: 48, punch: 11, tail: 1.3, crunch: 0.35, drive: 18.0, dauer: 0.50 },
-  schranz:    { label: 'SCHRANZ',     start: 290, end: 52, punch: 8,  tail: 1.5, crunch: 0.80, drive: 14.0, dauer: 0.40 },
-  hardtechno: { label: 'HARD TECHNO', start: 210, end: 40, punch: 5,  tail: 2.1, crunch: 0.25, drive: 6.5,  dauer: 0.60 }
+  soft:       { label: 'SOFT KICK',   start: 165, end: 46, punch: 4,  tail: 0.9, crunch: 0.00, drive: 2.0,  dist: 0.05, cutoff: 1800, dauer: 0.45 },
+  hard:       { label: 'HARD KICK',   start: 240, end: 45, punch: 6,  tail: 1.0, crunch: 0.15, drive: 5.5,  dist: 0.45, cutoff: 7500, dauer: 0.50 },
+  industrial: { label: 'INDUSTRIAL',  start: 330, end: 42, punch: 9,  tail: 1.8, crunch: 0.65, drive: 12.0, dist: 0.65, cutoff: 6200, dauer: 0.65 },
+  gabber:     { label: 'GABBER',      start: 410, end: 48, punch: 11, tail: 1.3, crunch: 0.35, drive: 18.0, dist: 0.85, cutoff: 9500, dauer: 0.50 },
+  schranz:    { label: 'SCHRANZ',     start: 290, end: 52, punch: 8,  tail: 1.5, crunch: 0.80, drive: 14.0, dist: 0.70, cutoff: 8200, dauer: 0.40 },
+  hardtechno: { label: 'HARD TECHNO', start: 210, end: 40, punch: 5,  tail: 2.1, crunch: 0.25, drive: 6.5,  dist: 0.35, cutoff: 4200, dauer: 0.60 }
 };
 
 const UPTEMPO_PRESETS = {
-  piep:   { label: 'PIEP KICK',   start: 1150, end: 64, zaag: 0.45, snap: 24, drive: 32, dauer: 0.25 },
-  zaag:   { label: 'ZAAG KICK',   start: 680,  end: 52, zaag: 1.25, snap: 28, drive: 36, dauer: 0.30 },
-  terror: { label: 'TERROR 230+', start: 1320, end: 70, zaag: 1.05, snap: 15, drive: 44, dauer: 0.21 }
+  piep:   { label: 'PIEP KICK',   start: 1240, end: 62, zaag: 0.65, snap: 22, drive: 34, dauer: 0.24 },
+  zaag:   { label: 'ZAAG KICK',   start: 780,  end: 54, zaag: 1.35, snap: 24, drive: 40, dauer: 0.28 },
+  terror: { label: 'TERROR 230+', start: 1380, end: 68, zaag: 1.15, snap: 14, drive: 46, dauer: 0.20 }
 };
 
 const BASS_PRESETS = {
@@ -23,9 +23,12 @@ const BASS_PRESETS = {
 };
 
 const SNARE_PRESETS = {
-  snare: { label: 'TEKK SNARE',     tone: 210, len: 0.24, filter: 1100, drive: 3.5 },
-  clap:  { label: 'RAVE CLAP',      tone: 280, len: 0.32, filter: 1450, drive: 5.0 },
-  rim:   { label: 'INDUSTRIAL RIM', tone: 360, len: 0.14, filter: 1900, drive: 9.5 }
+  snare:     { label: 'TEKK SNARE',     tone: 210, snap: 2.2, noise: 0.85, len: 0.24, filter: 1100, cutoff: 8500,  drive: 3.5 },
+  clap:      { label: 'RAVE CLAP',      tone: 280, snap: 1.8, noise: 1.10, len: 0.32, filter: 1450, cutoff: 9500,  drive: 5.0 },
+  rim:       { label: 'INDUSTRIAL RIM', tone: 360, snap: 1.5, noise: 0.65, len: 0.14, filter: 1900, cutoff: 7800,  drive: 9.5 },
+  uptempo:   { label: 'UPTEMPO SNARE',  tone: 295, snap: 3.2, noise: 1.00, len: 0.18, filter: 1500, cutoff: 10500, drive: 14.0 },
+  gabber909: { label: '909 GABBER',     tone: 185, snap: 2.6, noise: 1.25, len: 0.36, filter: 850,  cutoff: 6800,  drive: 11.5 },
+  laser:     { label: 'LASER ZAP',      tone: 640, snap: 3.8, noise: 0.15, len: 0.20, filter: 2200, cutoff: 11000, drive: 8.0 }
 };
 
 const MELODY_SCALES = {
@@ -80,6 +83,7 @@ const DOWNLOAD_COUNT_KEY = 'sventekk_wav_download_v1';
 
 let audioCtx = null;
 let masterLimiter = null;
+let masterOutputGain = null;
 let masterAnalyser = null;
 let scopeData = null;
 let sharedEchoBus = null;
@@ -95,6 +99,12 @@ let isMelodyPlaying = false;
 let currentStep = 0;
 let seqMelodyStepIndex = 0;
 let stepTimer = null;
+let nextNoteTime = 0;
+let seqVisualRaf = null;
+let lastVisualStep = -1;
+const seqVisualQueue = [];
+const SEQ_LOOKAHEAD_MS = 25;
+const SEQ_SCHEDULE_AHEAD_SEC = 0.12;
 let melodyLoopTimer = null;
 let melodySessionId = 0;
 const activeMelodyPreviewNodes = [];
@@ -105,6 +115,19 @@ let activeSnareMode = 'snare';
 let activeMelodySynth = 'supersaw';
 let currentMelodyIndices = [...MELODY_PATTERNS.offbeat];
 
+function getMasterVolumeValue() {
+  const raw = parseFloat(document.getElementById('master_vol')?.value);
+  const pct = Number.isFinite(raw) ? raw : 85;
+  return Math.max(0, Math.min(1, pct / 100));
+}
+
+function setMasterVolume(pct) {
+  const v = Math.max(0, Math.min(1, (Number.isFinite(pct) ? pct : 85) / 100));
+  if (audioCtx && masterOutputGain) {
+    masterOutputGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.015);
+  }
+}
+
 function getAudioCtx() {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -114,10 +137,13 @@ function getAudioCtx() {
     masterLimiter.ratio.setValueAtTime(16.0, audioCtx.currentTime);
     masterLimiter.attack.setValueAtTime(0.002, audioCtx.currentTime);
     masterLimiter.release.setValueAtTime(0.08, audioCtx.currentTime);
+    masterOutputGain = audioCtx.createGain();
+    masterOutputGain.gain.setValueAtTime(getMasterVolumeValue(), audioCtx.currentTime);
     masterAnalyser = audioCtx.createAnalyser();
     masterAnalyser.fftSize = 512;
     scopeData = new Uint8Array(masterAnalyser.fftSize);
-    masterLimiter.connect(masterAnalyser);
+    masterLimiter.connect(masterOutputGain);
+    masterOutputGain.connect(masterAnalyser);
     masterAnalyser.connect(audioCtx.destination);
   }
   if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -190,12 +216,12 @@ function getMelodyTrackEchoBus(ctx, baseDest, stepSec) {
   return melodyEchoBus.input;
 }
 
-function registerVoice(trackIdx, stopFn) {
+function registerVoice(trackIdx, stopFn, startTime = null) {
   if (trackIdx === null || trackIdx === undefined) return;
   if (trackVoiceModes[trackIdx] === 'mono') {
     while (activeNodesByTrack[trackIdx].length > 0) {
       const oldStop = activeNodesByTrack[trackIdx].pop();
-      try { oldStop(); } catch (e) {}
+      try { oldStop(startTime); } catch (e) {}
     }
   }
   activeNodesByTrack[trackIdx].push(stopFn);
@@ -250,6 +276,8 @@ function initAllControlBindings() {
   bindSliderAndNumber('kick_tail', 'num-tail');
   bindSliderAndNumber('kick_crunch', 'num-crunch');
   bindSliderAndNumber('drive', 'num-drive');
+  bindSliderAndNumber('kick_dist', 'num-kick-dist');
+  bindSliderAndNumber('kick_cutoff', 'num-kick-cutoff');
   bindSliderAndNumber('dauer', 'num-dauer');
 
   bindSliderAndNumber('up_start', 'num-up-start');
@@ -267,8 +295,11 @@ function initAllControlBindings() {
   bindSliderAndNumber('bass_dauer', 'num-bass-dauer');
 
   bindSliderAndNumber('snare_tone', 'num-snare-tone');
+  bindSliderAndNumber('snare_snap', 'num-snare-snap');
+  bindSliderAndNumber('snare_noise', 'num-snare-noise');
   bindSliderAndNumber('snare_len', 'num-snare-len');
   bindSliderAndNumber('snare_filter', 'num-snare-filter');
+  bindSliderAndNumber('snare_cutoff', 'num-snare-cutoff');
   bindSliderAndNumber('snare_drive', 'num-snare-drive');
   bindSliderAndNumber('hat_hits', 'num-hat-hits');
 
@@ -283,6 +314,9 @@ function initAllControlBindings() {
   bindSliderAndNumber('bpm', 'num-bpm', (val) => {
     document.getElementById('header-bpm').innerText = val;
     updateMelodyDurationUI();
+  });
+  bindSliderAndNumber('master_vol', 'num-master-vol', (val) => {
+    setMasterVolume(val);
   });
 }
 
@@ -309,6 +343,8 @@ function setKickMode(mode) {
   setControlValue('kick_tail', 'num-tail', p.tail);
   setControlValue('kick_crunch', 'num-crunch', p.crunch);
   setControlValue('drive', 'num-drive', p.drive);
+  setControlValue('kick_dist', 'num-kick-dist', p.dist);
+  setControlValue('kick_cutoff', 'num-kick-cutoff', p.cutoff);
   setControlValue('dauer', 'num-dauer', p.dauer);
   setStatus(`KICK MODUS: ${p.label}`);
 }
@@ -364,8 +400,11 @@ function setSnareMode(mode) {
   if (badge) badge.innerText = p.label;
 
   setControlValue('snare_tone', 'num-snare-tone', p.tone);
+  setControlValue('snare_snap', 'num-snare-snap', p.snap);
+  setControlValue('snare_noise', 'num-snare-noise', p.noise);
   setControlValue('snare_len', 'num-snare-len', p.len);
   setControlValue('snare_filter', 'num-snare-filter', p.filter);
+  setControlValue('snare_cutoff', 'num-snare-cutoff', p.cutoff);
   setControlValue('snare_drive', 'num-snare-drive', p.drive);
   setStatus(`SNARE MODUS: ${p.label}`);
 }
@@ -449,6 +488,8 @@ function getHardtekkParams() {
     tail: parseFloat(document.getElementById('kick_tail').value),
     crunch: parseFloat(document.getElementById('kick_crunch').value),
     drive: parseFloat(document.getElementById('drive').value),
+    dist: parseFloat(document.getElementById('kick_dist')?.value ?? 0.45),
+    cutoff: parseFloat(document.getElementById('kick_cutoff')?.value ?? 7500),
     duration: parseFloat(document.getElementById('dauer').value)
   };
 }
@@ -481,8 +522,11 @@ function getSnareParams() {
   return {
     mode: activeSnareMode,
     toneHz: parseFloat(document.getElementById('snare_tone').value),
+    snap: parseFloat(document.getElementById('snare_snap')?.value ?? 2.2),
+    noiseMix: parseFloat(document.getElementById('snare_noise')?.value ?? 0.85),
     duration: parseFloat(document.getElementById('snare_len').value),
     filterHz: parseFloat(document.getElementById('snare_filter')?.value || 1100),
+    cutoffHz: parseFloat(document.getElementById('snare_cutoff')?.value || 8500),
     drive: parseFloat(document.getElementById('snare_drive')?.value || 3.5)
   };
 }
@@ -538,13 +582,29 @@ function triggerHiHat(ctx, dest, startTime, open = false, trackIdx = null) {
   src.connect(filter); filter.connect(gain); gain.connect(dest);
   src.start(startTime); src.stop(startTime + dur);
 
-  registerVoice(trackIdx, () => {
-    try { gain.gain.setValueAtTime(0.0001, ctx.currentTime); src.stop(); } catch (e) {}
-  });
+  registerVoice(trackIdx, (stopAt) => {
+    try {
+      const cutAt = Math.max(ctx.currentTime, Number.isFinite(stopAt) ? stopAt : ctx.currentTime);
+      gain.gain.cancelScheduledValues(cutAt);
+      gain.gain.setValueAtTime(0.0001, cutAt);
+      src.stop(cutAt + 0.003);
+    } catch (e) {}
+  }, startTime);
 }
 
 function triggerKick(ctx, dest, params, startTime, trackIdx = null) {
-  const { startHz, endHz, drive, duration, mode = 'hard', punch = 6, tail = 1.0, crunch = 0.15 } = params;
+  const {
+    startHz,
+    endHz,
+    drive,
+    duration,
+    mode = 'hard',
+    punch = 6,
+    tail = 1.0,
+    crunch = 0.15,
+    dist = 0.45,
+    cutoff = (mode === 'soft' ? 1800 : 7500)
+  } = params;
 
   const osc = ctx.createOscillator();
   const subOsc = ctx.createOscillator();
@@ -590,7 +650,8 @@ function triggerKick(ctx, dest, params, startTime, trackIdx = null) {
   shaper.oversample = '4x';
 
   postFilter.type = 'lowpass';
-  postFilter.frequency.setValueAtTime(mode === 'soft' ? 1800 : 7500, startTime);
+  postFilter.frequency.setValueAtTime(Math.max(300, Math.min(14000, cutoff)), startTime);
+  postFilter.Q.setValueAtTime(1.1, startTime);
 
   gain.gain.setValueAtTime(0.001, startTime);
   gain.gain.linearRampToValueAtTime(0.95, startTime + 0.005);
@@ -600,7 +661,15 @@ function triggerKick(ctx, dest, params, startTime, trackIdx = null) {
   osc.connect(shaper);
   subOsc.connect(subGain);
   subGain.connect(shaper);
-  shaper.connect(postFilter);
+  if (dist > 0.02) {
+    const distShaper = ctx.createWaveShaper();
+    distShaper.curve = makeLabCurve('clip', Math.max(0, Math.min(1, dist)));
+    distShaper.oversample = '4x';
+    shaper.connect(distShaper);
+    distShaper.connect(postFilter);
+  } else {
+    shaper.connect(postFilter);
+  }
   postFilter.connect(gain);
   gain.connect(dest);
 
@@ -609,14 +678,15 @@ function triggerKick(ctx, dest, params, startTime, trackIdx = null) {
   osc.stop(startTime + duration + 0.02); subOsc.stop(startTime + duration + 0.02);
   if (noiseSrc) noiseSrc.stop(startTime + duration + 0.02);
 
-  registerVoice(trackIdx, () => {
+  registerVoice(trackIdx, (stopAt) => {
     try {
-      gain.gain.cancelScheduledValues(ctx.currentTime);
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      osc.stop(); subOsc.stop();
-      if (noiseSrc) noiseSrc.stop();
+      const cutAt = Math.max(ctx.currentTime, Number.isFinite(stopAt) ? stopAt : ctx.currentTime);
+      gain.gain.cancelScheduledValues(cutAt);
+      gain.gain.setValueAtTime(0.0001, cutAt);
+      osc.stop(cutAt + 0.003); subOsc.stop(cutAt + 0.003);
+      if (noiseSrc) noiseSrc.stop(cutAt + 0.003);
     } catch (e) {}
-  });
+  }, startTime);
 }
 
 function triggerBass(ctx, dest, params, startTime, trackIdx = null) {
@@ -683,15 +753,16 @@ function triggerBass(ctx, dest, params, startTime, trackIdx = null) {
   saw1.stop(startTime + duration + 0.02);
   saw2.stop(startTime + duration + 0.02);
 
-  registerVoice(trackIdx, () => {
+  registerVoice(trackIdx, (stopAt) => {
     try {
-      masterGain.gain.cancelScheduledValues(ctx.currentTime);
-      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      subOsc.stop();
-      saw1.stop();
-      saw2.stop();
+      const cutAt = Math.max(ctx.currentTime, Number.isFinite(stopAt) ? stopAt : ctx.currentTime);
+      masterGain.gain.cancelScheduledValues(cutAt);
+      masterGain.gain.setValueAtTime(0.0001, cutAt);
+      subOsc.stop(cutAt + 0.003);
+      saw1.stop(cutAt + 0.003);
+      saw2.stop(cutAt + 0.003);
     } catch (e) {}
-  });
+  }, startTime);
 }
 
 function setMelodyButtonState(playing) {
@@ -811,20 +882,21 @@ function triggerLeadNote(ctx, dest, freq, dur, startTime, trackIdx = null, previ
   osc2.stop(totalEnd + 0.02);
   osc3.stop(totalEnd + 0.02);
 
-  const stopFn = () => {
+  const stopFn = (stopAt) => {
     try {
-      gain.gain.cancelScheduledValues(ctx.currentTime);
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      osc1.stop();
-      osc2.stop();
-      osc3.stop();
+      const cutAt = Math.max(ctx.currentTime, Number.isFinite(stopAt) ? stopAt : ctx.currentTime);
+      gain.gain.cancelScheduledValues(cutAt);
+      gain.gain.setValueAtTime(0.0001, cutAt);
+      osc1.stop(cutAt + 0.003);
+      osc2.stop(cutAt + 0.003);
+      osc3.stop(cutAt + 0.003);
     } catch (e) {}
   };
 
   if (Array.isArray(previewBucket)) {
     previewBucket.push(stopFn);
   } else {
-    registerVoice(trackIdx, stopFn);
+    registerVoice(trackIdx, stopFn, startTime);
   }
 }
 
@@ -832,12 +904,18 @@ function triggerSnare(ctx, dest, params, startTime, trackIdx = null) {
   const {
     mode = activeSnareMode,
     toneHz = 210,
+    snap = 2.2,
+    noiseMix = 0.85,
     duration = 0.24,
     filterHz = 1100,
+    cutoffHz = 8500,
     drive = 3.5
   } = params;
 
-  const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+  const t0 = Math.max(0, startTime);
+  const dur = Math.max(0.05, duration);
+
+  const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * dur));
   const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
   const data = noiseBuffer.getChannelData(0);
   for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
@@ -847,33 +925,43 @@ function triggerSnare(ctx, dest, params, startTime, trackIdx = null) {
 
   const filter = ctx.createBiquadFilter();
   filter.type = mode === 'clap' ? 'bandpass' : 'highpass';
-  filter.frequency.setValueAtTime(filterHz, startTime);
-  if (mode === 'clap') filter.Q.setValueAtTime(2.2, startTime);
+  filter.frequency.setValueAtTime(filterHz, t0);
+  if (mode === 'clap') filter.Q.setValueAtTime(2.2, t0);
 
   const noiseGain = ctx.createGain();
+  const nLevel = Math.max(0.001, noiseMix);
   if (mode === 'clap') {
-    noiseGain.gain.setValueAtTime(0.001, startTime);
-    noiseGain.gain.linearRampToValueAtTime(0.85, startTime + 0.004);
-    noiseGain.gain.setValueAtTime(0.15, startTime + 0.014);
-    noiseGain.gain.linearRampToValueAtTime(0.85, startTime + 0.022);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    noiseGain.gain.setValueAtTime(0.001, t0);
+    noiseGain.gain.linearRampToValueAtTime(nLevel, t0 + 0.004);
+    noiseGain.gain.setValueAtTime(nLevel * 0.18, t0 + 0.014);
+    noiseGain.gain.linearRampToValueAtTime(nLevel, t0 + 0.022);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
   } else {
-    noiseGain.gain.setValueAtTime(0.8, startTime);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    noiseGain.gain.setValueAtTime(nLevel, t0);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
   }
 
   const osc = ctx.createOscillator();
-  osc.type = mode === 'rim' ? 'square' : 'triangle';
-  osc.frequency.setValueAtTime(toneHz, startTime);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(45, toneHz * 0.3), startTime + Math.min(0.12, duration * 0.6));
+  osc.type = mode === 'rim' ? 'square' : mode === 'laser' ? 'sawtooth' : 'triangle';
+  const oscStartHz = Math.max(80, toneHz * snap * 0.55);
+  const oscEndHz = mode === 'laser' ? Math.max(38, toneHz * 0.14) : Math.max(45, toneHz * 0.35);
+  osc.frequency.setValueAtTime(oscStartHz, t0);
+  osc.frequency.exponentialRampToValueAtTime(oscEndHz, t0 + Math.min(mode === 'laser' ? dur * 0.85 : 0.11, dur * 0.7));
 
   const oscGain = ctx.createGain();
-  oscGain.gain.setValueAtTime(mode === 'clap' ? 0.45 : 0.85, startTime);
-  oscGain.gain.exponentialRampToValueAtTime(0.001, startTime + Math.min(0.14, duration * 0.75));
+  const oLevel = mode === 'clap' ? 0.4 : mode === 'laser' ? 1.05 : 0.9;
+  oscGain.gain.setValueAtTime(oLevel, t0);
+  oscGain.gain.exponentialRampToValueAtTime(0.001, t0 + Math.min(mode === 'laser' ? dur : 0.16, dur * 0.85));
 
   const shaper = ctx.createWaveShaper();
-  shaper.curve = makeDistortionCurve(drive, mode === 'rim' ? 'industrial' : 'soft');
+  const distMode = (mode === 'rim' || mode === 'uptempo') ? 'industrial' : mode === 'gabber909' ? 'gabber' : 'soft';
+  shaper.curve = makeDistortionCurve(drive, distMode);
   shaper.oversample = '2x';
+
+  const postLp = ctx.createBiquadFilter();
+  postLp.type = 'lowpass';
+  postLp.frequency.setValueAtTime(Math.max(800, Math.min(14000, cutoffHz)), t0);
+  postLp.Q.setValueAtTime(0.9, t0);
 
   noise.connect(filter);
   filter.connect(noiseGain);
@@ -882,131 +970,131 @@ function triggerSnare(ctx, dest, params, startTime, trackIdx = null) {
   osc.connect(oscGain);
   oscGain.connect(shaper);
 
-  shaper.connect(dest);
+  shaper.connect(postLp);
+  postLp.connect(dest);
 
-  noise.start(startTime);
-  osc.start(startTime);
-  noise.stop(startTime + duration + 0.02);
-  osc.stop(startTime + duration + 0.02);
+  noise.start(t0);
+  osc.start(t0);
+  noise.stop(t0 + dur + 0.02);
+  osc.stop(t0 + dur + 0.02);
 
-  registerVoice(trackIdx, () => {
+  registerVoice(trackIdx, (stopAt) => {
     try {
-      noiseGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      oscGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      noise.stop();
-      osc.stop();
+      const cutAt = Math.max(ctx.currentTime, Number.isFinite(stopAt) ? stopAt : ctx.currentTime);
+      noiseGain.gain.cancelScheduledValues(cutAt);
+      oscGain.gain.cancelScheduledValues(cutAt);
+      noiseGain.gain.setValueAtTime(0.0001, cutAt);
+      oscGain.gain.setValueAtTime(0.0001, cutAt);
+      noise.stop(cutAt + 0.003);
+      osc.stop(cutAt + 0.003);
     } catch (e) {}
-  });
+  }, t0);
 }
 
 function triggerUptempoKick(ctx, dest, params, startTime, trackIdx = null) {
   const {
     mode = activeUptempoMode,
-    startHz = 680,
-    endHz = 52,
-    zaag = 1.25,
-    snapMs = 28,
-    drive = 36,
-    duration = 0.30
+    startHz = 780,
+    endHz = 54,
+    zaag = 1.35,
+    snapMs = 24,
+    drive = 40,
+    duration = 0.28
   } = params;
 
   const t0 = Math.max(0, startTime);
-  const snapSec = Math.max(0.01, Math.min(duration * 0.45, snapMs / 1000));
-  const tailStart = t0 + snapSec * 0.55;
+  const dur = Math.max(0.14, duration);
+  const snapSec = Math.max(0.01, Math.min(dur * 0.36, snapMs / 1000));
+  const dipTime = t0 + snapSec;
+  const tailStart = dipTime + 0.006; // Kurzer Gated-Dip zwischen Tok und Tail!
 
-  // 1. Haupt-Body & Sub-Punch (schneller Uptempo-Pitch-Drop)
+  // 1. Sub-Body mit schnellem Drop + kurzem Dip hinter dem Tok
   const bodyOsc = ctx.createOscillator();
   bodyOsc.type = mode === 'terror' ? 'triangle' : 'sine';
   const bodyTop = mode === 'piep'
-    ? Math.max(1100, startHz * 2.1)
+    ? Math.max(1300, startHz * 2.2)
     : mode === 'terror'
-      ? Math.max(1300, startHz * 1.9)
-      : Math.max(620, startHz * 1.35);
-  const bodyKnee = mode === 'piep'
-    ? Math.max(88, endHz * 1.65)
-    : mode === 'terror'
-      ? Math.max(76, endHz * 1.35)
-      : Math.max(58, endHz * 1.2);
+      ? Math.max(1500, startHz * 2.0)
+      : Math.max(850, startHz * 1.5);
   bodyOsc.frequency.setValueAtTime(bodyTop, t0);
-  bodyOsc.frequency.exponentialRampToValueAtTime(bodyKnee, t0 + snapSec);
-  bodyOsc.frequency.exponentialRampToValueAtTime(Math.max(32, endHz), t0 + duration * 0.85);
-  bodyOsc.frequency.setValueAtTime(Math.max(32, endHz), t0 + duration);
+  bodyOsc.frequency.exponentialRampToValueAtTime(Math.max(48, endHz * 1.15), dipTime);
+  bodyOsc.frequency.exponentialRampToValueAtTime(Math.max(34, endHz), t0 + dur * 0.75);
+  bodyOsc.frequency.setValueAtTime(Math.max(34, endHz), t0 + dur);
 
   const bodyGain = ctx.createGain();
-  bodyGain.gain.setValueAtTime(1.15, t0);
-  bodyGain.gain.setValueAtTime(mode === 'zaag' ? 0.95 : 1.05, t0 + duration * 0.72);
-  bodyGain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  bodyGain.gain.setValueAtTime(1.25, t0);
+  bodyGain.gain.setValueAtTime(mode === 'piep' ? 0.35 : 0.45, dipTime);
+  bodyGain.gain.linearRampToValueAtTime(1.15, tailStart + 0.008);
+  bodyGain.gain.setValueAtTime(1.1, t0 + dur - 0.025);
+  bodyGain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
 
-  // 2. Dedizierter Piep-/Tok-Transient (knackiger Uptempo-Anschlag)
+  // 2. Resonanter Piep-/Tok-Transient vorne (glasklar vom Tail getrennt)
   const tokOsc = ctx.createOscillator();
   tokOsc.type = mode === 'piep' ? 'sine' : 'triangle';
   const tokStartHz = mode === 'piep'
-    ? Math.max(1600, startHz * 2.4)
+    ? Math.max(1900, startHz * 2.4)
     : mode === 'terror'
-      ? Math.max(1500, startHz * 2.0)
-      : Math.max(900, startHz * 1.6);
+      ? Math.max(1750, startHz * 2.1)
+      : Math.max(1200, startHz * 1.8);
   const tokEndHz = mode === 'piep'
-    ? Math.max(320, startHz * 0.42)
-    : Math.max(160, startHz * 0.25);
-  const tokLen = Math.min(duration * 0.4, snapSec * (mode === 'piep' ? 1.55 : 1.15));
+    ? Math.max(520, startHz * 0.58)
+    : Math.max(240, startHz * 0.34);
+  const tokLen = Math.min(dur * 0.35, snapSec * (mode === 'piep' ? 1.35 : 1.05));
   tokOsc.frequency.setValueAtTime(tokStartHz, t0);
   tokOsc.frequency.exponentialRampToValueAtTime(tokEndHz, t0 + tokLen);
 
   const tokFilter = ctx.createBiquadFilter();
-  tokFilter.type = 'peaking';
-  tokFilter.frequency.setValueAtTime(mode === 'piep' ? 1850 : 1250, t0);
-  tokFilter.Q.setValueAtTime(mode === 'piep' ? 3.2 : 1.8, t0);
-  tokFilter.gain.setValueAtTime(mode === 'piep' ? 14 : 9, t0);
+  tokFilter.type = mode === 'piep' ? 'bandpass' : 'peaking';
+  tokFilter.frequency.setValueAtTime(mode === 'piep' ? 1550 : 1200, t0);
+  tokFilter.Q.setValueAtTime(mode === 'piep' ? 5.2 : 2.2, t0);
+  if (tokFilter.type === 'peaking') tokFilter.gain.setValueAtTime(11, t0);
 
   const tokGain = ctx.createGain();
-  const tokLevel = mode === 'piep' ? 1.25 : mode === 'terror' ? 1.1 : 0.85;
+  const tokLevel = mode === 'piep' ? 1.85 : mode === 'terror' ? 1.35 : 1.05;
   tokGain.gain.setValueAtTime(tokLevel, t0);
   tokGain.gain.exponentialRampToValueAtTime(0.001, t0 + tokLen);
 
-  // 3. Zaag-Säge / Uptempo-Tail-Oszillatoren (setzen direkt hinter dem Tok ein!)
+  // 3. Echter Uptempo Zaag-Tail (fetter tiefer Sawtooth + 2. Harmonische direkt in den Clipper)
   const zaagOsc1 = ctx.createOscillator();
   const zaagOsc2 = ctx.createOscillator();
   zaagOsc1.type = 'sawtooth';
   zaagOsc2.type = mode === 'terror' ? 'square' : 'sawtooth';
 
-  const zaagBaseHz = Math.max(36, endHz * (mode === 'zaag' ? 1.0 : mode === 'piep' ? 1.5 : 1.0));
-  zaagOsc1.frequency.setValueAtTime(zaagBaseHz * 1.18, t0);
-  zaagOsc1.frequency.exponentialRampToValueAtTime(zaagBaseHz, tailStart + 0.03);
-  zaagOsc2.frequency.setValueAtTime(zaagBaseHz * 2.0, t0);
-  zaagOsc2.frequency.exponentialRampToValueAtTime(zaagBaseHz * (mode === 'zaag' ? 1.0 : 2.0), tailStart + 0.03);
-  zaagOsc1.detune.setValueAtTime(mode === 'zaag' ? -18 : -8, t0);
-  zaagOsc2.detune.setValueAtTime(mode === 'zaag' ? 22 : 12, t0);
+  const zaagBaseHz = Math.max(42, endHz);
+  zaagOsc1.frequency.setValueAtTime(zaagBaseHz, t0);
+  zaagOsc2.frequency.setValueAtTime(zaagBaseHz * (mode === 'piep' ? 2.0 : 1.0), t0);
+  zaagOsc1.detune.setValueAtTime(mode === 'zaag' ? -14 : -6, t0);
+  zaagOsc2.detune.setValueAtTime(mode === 'zaag' ? 16 : 9, t0);
 
   const zaagFilter = ctx.createBiquadFilter();
   if (mode === 'zaag') {
-    zaagFilter.type = 'bandpass';
-    zaagFilter.frequency.setValueAtTime(980, t0);
-    zaagFilter.frequency.exponentialRampToValueAtTime(520, t0 + duration);
-    zaagFilter.Q.setValueAtTime(1.1, t0);
+    zaagFilter.type = 'lowpass';
+    zaagFilter.frequency.setValueAtTime(4200, t0);
+    zaagFilter.Q.setValueAtTime(1.6, t0);
   } else if (mode === 'piep') {
     zaagFilter.type = 'bandpass';
-    zaagFilter.frequency.setValueAtTime(1950, t0);
-    zaagFilter.frequency.exponentialRampToValueAtTime(1150, t0 + duration);
-    zaagFilter.Q.setValueAtTime(2.6, t0);
+    zaagFilter.frequency.setValueAtTime(1450, t0);
+    zaagFilter.Q.setValueAtTime(2.2, t0);
   } else {
-    zaagFilter.type = 'highpass';
-    zaagFilter.frequency.setValueAtTime(220, t0);
+    zaagFilter.type = 'lowpass';
+    zaagFilter.frequency.setValueAtTime(5500, t0);
     zaagFilter.Q.setValueAtTime(1.2, t0);
   }
 
   const zaagGain = ctx.createGain();
-  const zaagLevel = Math.max(0.001, zaag * (mode === 'zaag' ? 1.15 : mode === 'piep' ? 0.65 : 0.95));
-  zaagGain.gain.setValueAtTime(0.001, t0);
-  zaagGain.gain.linearRampToValueAtTime(zaagLevel, tailStart);
-  zaagGain.gain.setValueAtTime(zaagLevel * 0.92, t0 + duration * 0.78);
-  zaagGain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  const zaagLevel = Math.max(0.001, zaag * (mode === 'zaag' ? 1.35 : mode === 'piep' ? 0.85 : 1.15));
+  zaagGain.gain.setValueAtTime(0.0001, t0);
+  zaagGain.gain.setValueAtTime(0.0001, dipTime);
+  zaagGain.gain.linearRampToValueAtTime(zaagLevel, tailStart + 0.008);
+  zaagGain.gain.setValueAtTime(zaagLevel, t0 + dur - 0.025);
+  zaagGain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
 
-  // 4. Zweistufige Hardcore-Distortion-Kette (EQ -> Clip 1 -> Hollow/Bite EQ -> Brickwall Clip 2)
+  // 4. Zweistufige Hardcore-Distortion-Kette (Crunch-Boost -> Asym Clip -> Hollow Scoop + Sizzle -> Brickwall)
   const preEq = ctx.createBiquadFilter();
   preEq.type = 'peaking';
-  preEq.frequency.setValueAtTime(mode === 'piep' ? 1600 : mode === 'zaag' ? 210 : 950, t0);
-  preEq.Q.setValueAtTime(mode === 'piep' ? 2.4 : 1.4, t0);
-  preEq.gain.setValueAtTime(mode === 'piep' ? 12 : mode === 'zaag' ? 10 : 11, t0);
+  preEq.frequency.setValueAtTime(mode === 'piep' ? 1350 : mode === 'zaag' ? 180 : 820, t0);
+  preEq.Q.setValueAtTime(mode === 'piep' ? 2.2 : 1.2, t0);
+  preEq.gain.setValueAtTime(mode === 'piep' ? 11 : mode === 'zaag' ? 12 : 12, t0);
 
   const shaper1 = ctx.createWaveShaper();
   shaper1.curve = makeDistortionCurve(drive, mode);
@@ -1014,45 +1102,46 @@ function triggerUptempoKick(ctx, dest, params, startTime, trackIdx = null) {
 
   const midScoop = ctx.createBiquadFilter();
   midScoop.type = 'peaking';
-  midScoop.frequency.setValueAtTime(mode === 'zaag' ? 420 : 380, t0);
-  midScoop.Q.setValueAtTime(1.4, t0);
-  midScoop.gain.setValueAtTime(mode === 'zaag' ? -4.5 : -6.0, t0);
+  midScoop.frequency.setValueAtTime(340, t0);
+  midScoop.Q.setValueAtTime(1.3, t0);
+  midScoop.gain.setValueAtTime(mode === 'zaag' ? -7.5 : -6.5, t0);
 
   const biteEq = ctx.createBiquadFilter();
   biteEq.type = 'peaking';
-  biteEq.frequency.setValueAtTime(mode === 'piep' ? 2450 : mode === 'zaag' ? 1850 : 2100, t0);
-  biteEq.Q.setValueAtTime(1.5, t0);
-  biteEq.gain.setValueAtTime(mode === 'piep' ? 9.5 : mode === 'zaag' ? 8.5 : 10.0, t0);
+  biteEq.frequency.setValueAtTime(mode === 'piep' ? 2200 : 2750, t0);
+  biteEq.Q.setValueAtTime(1.4, t0);
+  biteEq.gain.setValueAtTime(mode === 'piep' ? 10.5 : 9.5, t0);
 
   const shaper2 = ctx.createWaveShaper();
-  shaper2.curve = makeDistortionCurve(Math.max(12, drive * 0.75), 'hardclip');
+  shaper2.curve = makeLabCurve('clip', Math.min(1, 0.55 + drive / 90));
   shaper2.oversample = '4x';
 
   const subTightHp = ctx.createBiquadFilter();
   subTightHp.type = 'highpass';
-  subTightHp.frequency.setValueAtTime(34, t0);
+  subTightHp.frequency.setValueAtTime(38, t0);
 
   const fizzLp = ctx.createBiquadFilter();
   fizzLp.type = 'lowpass';
-  fizzLp.frequency.setValueAtTime(mode === 'zaag' ? 9800 : 11500, t0);
+  fizzLp.frequency.setValueAtTime(mode === 'zaag' ? 8800 : 10500, t0);
 
-  // 5. Sauberer Sub-Anker für Druck auf Korg / Club-Anlagen
+  // 5. Straffer Sub-Punch-Anker direkt im Tail
   const subAnchor = ctx.createOscillator();
   subAnchor.type = 'sine';
-  subAnchor.frequency.setValueAtTime(Math.max(42, endHz * 1.4), t0);
-  subAnchor.frequency.exponentialRampToValueAtTime(Math.max(34, endHz), t0 + snapSec);
+  subAnchor.frequency.setValueAtTime(Math.max(46, endHz * 1.25), t0);
+  subAnchor.frequency.exponentialRampToValueAtTime(Math.max(38, endHz), dipTime + 0.02);
   const subAnchorGain = ctx.createGain();
-  subAnchorGain.gain.setValueAtTime(0.001, t0);
-  subAnchorGain.gain.linearRampToValueAtTime(mode === 'zaag' ? 0.42 : 0.34, tailStart);
-  subAnchorGain.gain.setValueAtTime(mode === 'zaag' ? 0.38 : 0.30, t0 + duration * 0.78);
-  subAnchorGain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  subAnchorGain.gain.setValueAtTime(0.0001, t0);
+  subAnchorGain.gain.setValueAtTime(0.0001, dipTime);
+  subAnchorGain.gain.linearRampToValueAtTime(mode === 'zaag' ? 0.55 : 0.45, tailStart + 0.008);
+  subAnchorGain.gain.setValueAtTime(mode === 'zaag' ? 0.52 : 0.42, t0 + dur - 0.025);
+  subAnchorGain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
 
-  // 6. Straffe Uptempo-Master-Hüllkurve (voll laut bis kurz vor Schluss, dann sauberer Cut)
+  // 6. Hartes Uptempo-Plateau (voll laut bis zum Ende, dann schneller Cut)
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(0.001, t0);
   masterGain.gain.linearRampToValueAtTime(0.98, t0 + 0.0015);
-  masterGain.gain.setValueAtTime(0.95, t0 + Math.max(0.04, duration * 0.8));
-  masterGain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  masterGain.gain.setValueAtTime(0.96, t0 + Math.max(0.04, dur - 0.02));
+  masterGain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
 
   bodyOsc.connect(bodyGain);
   bodyGain.connect(preEq);
@@ -1079,7 +1168,7 @@ function triggerUptempoKick(ctx, dest, params, startTime, trackIdx = null) {
 
   masterGain.connect(dest);
 
-  const stopAt = t0 + duration + 0.02;
+  const stopAt = t0 + dur + 0.02;
   bodyOsc.start(t0);
   tokOsc.start(t0);
   zaagOsc1.start(t0);
@@ -1092,17 +1181,18 @@ function triggerUptempoKick(ctx, dest, params, startTime, trackIdx = null) {
   zaagOsc2.stop(stopAt);
   subAnchor.stop(stopAt);
 
-  registerVoice(trackIdx, () => {
+  registerVoice(trackIdx, (stopAt) => {
     try {
-      masterGain.gain.cancelScheduledValues(ctx.currentTime);
-      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      bodyOsc.stop();
-      tokOsc.stop();
-      zaagOsc1.stop();
-      zaagOsc2.stop();
-      subAnchor.stop();
+      const cutAt = Math.max(ctx.currentTime, Number.isFinite(stopAt) ? stopAt : ctx.currentTime);
+      masterGain.gain.cancelScheduledValues(cutAt);
+      masterGain.gain.setValueAtTime(0.0001, cutAt);
+      bodyOsc.stop(cutAt + 0.003);
+      tokOsc.stop(cutAt + 0.003);
+      zaagOsc1.stop(cutAt + 0.003);
+      zaagOsc2.stop(cutAt + 0.003);
+      subAnchor.stop(cutAt + 0.003);
     } catch (e) {}
-  });
+  }, t0);
 }
 
 /* =========================================================================
@@ -1479,10 +1569,10 @@ function loadPresetPattern(type) {
   renderSequencerUI();
 }
 
-function playStepSounds(step) {
+function playStepSounds(step, scheduledTime = null) {
   const ctx = getAudioCtx();
   const baseDest = getMasterOut();
-  const now = ctx.currentTime;
+  const now = Number.isFinite(scheduledTime) ? scheduledTime : ctx.currentTime;
   const bpm = parseFloat(document.getElementById('bpm').value);
   const stepSec = (60 / bpm) / 4;
   const gate = parseFloat(document.getElementById('melody_gate')?.value || 0.95);
@@ -1665,37 +1755,76 @@ function renderSequencerUI() {
   });
 }
 
-function runSequencerLoop() {
-  if (!isPlaying) return;
+function setActiveStepUI(step) {
+  if (step === lastVisualStep) return;
+  lastVisualStep = step;
   document.querySelectorAll('.step-btn.now').forEach(el => el.classList.remove('now'));
+  if (step < 0) return;
   for (let t = 0; t < sequenceGrid.length; t++) {
-    const el = document.getElementById(`step-${t}-${currentStep}`);
+    const el = document.getElementById(`step-${t}-${step}`);
     if (el) el.classList.add('now');
   }
-  playStepSounds(currentStep);
-  currentStep = (currentStep + 1) % 16;
-  const bpm = parseFloat(document.getElementById('bpm').value);
-  stepTimer = setTimeout(runSequencerLoop, ((60 / bpm) / 4) * 1000);
+}
+
+function drawSequencerPlayhead() {
+  if (!isPlaying) return;
+  const ctx = getAudioCtx();
+  let drawStep = lastVisualStep;
+  while (seqVisualQueue.length > 0 && seqVisualQueue[0].time <= ctx.currentTime + 0.015) {
+    drawStep = seqVisualQueue.shift().step;
+  }
+  if (drawStep >= 0 && drawStep !== lastVisualStep) {
+    setActiveStepUI(drawStep);
+  }
+  seqVisualRaf = requestAnimationFrame(drawSequencerPlayhead);
+}
+
+function schedulerTick() {
+  if (!isPlaying) return;
+  const ctx = getAudioCtx();
+  const bpm = parseFloat(document.getElementById('bpm')?.value) || 180;
+  const stepSec = (60 / bpm) / 4;
+
+  // Prevent burst-catching-up if tab was backgrounded
+  if (nextNoteTime < ctx.currentTime - 0.15) {
+    nextNoteTime = ctx.currentTime + 0.02;
+  }
+
+  while (nextNoteTime < ctx.currentTime + SEQ_SCHEDULE_AHEAD_SEC) {
+    playStepSounds(currentStep, nextNoteTime);
+    seqVisualQueue.push({ step: currentStep, time: nextNoteTime });
+    nextNoteTime += stepSec;
+    currentStep = (currentStep + 1) % 16;
+  }
 }
 
 async function toggleSequencer() {
   const btn = document.getElementById('btn-seq-play');
   if (isPlaying) {
     isPlaying = false;
-    clearTimeout(stepTimer);
-    document.querySelectorAll('.step-btn.now').forEach(el => el.classList.remove('now'));
+    clearInterval(stepTimer);
+    stepTimer = null;
+    if (seqVisualRaf) cancelAnimationFrame(seqVisualRaf);
+    seqVisualRaf = null;
+    seqVisualQueue.length = 0;
+    setActiveStepUI(-1);
     btn.innerText = '▶ START';
     setStatus('SEQUENCER STOPPED');
   } else {
     if (!requireLoginOnly()) return;
     stopMelodyPreview();
-    await ensureAudioReady();
+    const ctx = await ensureAudioReady();
     isPlaying = true;
     currentStep = 0;
     seqMelodyStepIndex = 0;
+    lastVisualStep = -1;
+    seqVisualQueue.length = 0;
+    nextNoteTime = ctx.currentTime + 0.05;
     btn.innerText = '■ STOP';
     setStatus('LIVE LOOPING');
-    runSequencerLoop();
+    schedulerTick();
+    stepTimer = setInterval(schedulerTick, SEQ_LOOKAHEAD_MS);
+    seqVisualRaf = requestAnimationFrame(drawSequencerPlayhead);
   }
 }
 
@@ -1851,6 +1980,8 @@ function applyModulePreset(mod, params) {
     if (params.tail !== undefined) setControlValue('kick_tail', 'num-tail', params.tail);
     if (params.crunch !== undefined) setControlValue('kick_crunch', 'num-crunch', params.crunch);
     if (params.drive !== undefined) setControlValue('drive', 'num-drive', params.drive);
+    if (params.dist !== undefined) setControlValue('kick_dist', 'num-kick-dist', params.dist);
+    if (params.cutoff !== undefined) setControlValue('kick_cutoff', 'num-kick-cutoff', params.cutoff);
     if (params.duration !== undefined) setControlValue('dauer', 'num-dauer', params.duration);
     playHardtekkKick();
   }
@@ -2226,10 +2357,10 @@ function downloadVoiceTag() {
    8. HARDTEKK KICK LAB (DISTORTION NUR FÜR KICKS)
    ========================================================================= */
 const LAB_PRESETS = {
-  tekk:    { label: 'TEKK PUNCH',     tag: 'TEKK', base: 'sine',     start: 260, end: 48, dauer: 0.42, sat: 0.55, clip: 0.50, fold: 0.15, crush: 0.00, sub: 0.40, mid: 5, bite: 4 },
-  schranz: { label: 'SCHRANZ RUMBLE', tag: 'SCHR', base: 'triangle', start: 220, end: 44, dauer: 0.55, sat: 0.70, clip: 0.60, fold: 0.25, crush: 0.10, sub: 0.50, mid: 7, bite: 3 },
-  gabber:  { label: 'GABBER CRUNCH',  tag: 'GAB',  base: 'triangle', start: 420, end: 52, dauer: 0.38, sat: 0.85, clip: 0.85, fold: 0.10, crush: 0.25, sub: 0.30, mid: 3, bite: 6 },
-  terror:  { label: 'TERROR CLIP',    tag: 'TER',  base: 'click',    start: 520, end: 56, dauer: 0.30, sat: 0.90, clip: 0.95, fold: 0.55, crush: 0.45, sub: 0.25, mid: 4, bite: 9 }
+  tekk:    { label: 'TEKK PUNCH',     tag: 'TEKK', base: 'sine',     start: 260, end: 48, dauer: 0.42, sat: 0.55, clip: 0.50, fold: 0.15, crush: 0.00, sub: 0.40, mid: 5, bite: 4, cutoff: 8800 },
+  schranz: { label: 'SCHRANZ RUMBLE', tag: 'SCHR', base: 'triangle', start: 220, end: 44, dauer: 0.55, sat: 0.70, clip: 0.60, fold: 0.25, crush: 0.10, sub: 0.50, mid: 7, bite: 3, cutoff: 7600 },
+  gabber:  { label: 'GABBER CRUNCH',  tag: 'GAB',  base: 'triangle', start: 420, end: 52, dauer: 0.38, sat: 0.85, clip: 0.85, fold: 0.10, crush: 0.25, sub: 0.30, mid: 3, bite: 6, cutoff: 10200 },
+  terror:  { label: 'TERROR CLIP',    tag: 'TER',  base: 'click',    start: 520, end: 56, dauer: 0.30, sat: 0.90, clip: 0.95, fold: 0.55, crush: 0.45, sub: 0.25, mid: 4, bite: 9, cutoff: 11500 }
 };
 
 const LAB_CONTROLS = [
@@ -2242,7 +2373,8 @@ const LAB_CONTROLS = [
   ['lab_crush', 'num-lab-crush', 'crush'],
   ['lab_sub', 'num-lab-sub', 'sub'],
   ['lab_mid', 'num-lab-mid', 'mid'],
-  ['lab_bite', 'num-lab-bite', 'bite']
+  ['lab_bite', 'num-lab-bite', 'bite'],
+  ['lab_cutoff', 'num-lab-cutoff', 'cutoff']
 ];
 
 let activeLabPreset = 'tekk';
@@ -2299,7 +2431,8 @@ function getLabParams() {
     crush: num('lab_crush', 0),
     sub: num('lab_sub', 0.4),
     midCut: num('lab_mid', 5),
-    bite: num('lab_bite', 4)
+    bite: num('lab_bite', 4),
+    cutoff: num('lab_cutoff', 8800)
   };
 }
 
@@ -2307,7 +2440,7 @@ function triggerLabKick(ctx, dest, params, startTime, trackIdx = null) {
   const {
     base = 'sine', startHz = 260, endHz = 48, duration = 0.42,
     sat = 0.55, clip = 0.5, fold = 0.15, crush = 0,
-    sub = 0.4, midCut = 5, bite = 4
+    sub = 0.4, midCut = 5, bite = 4, cutoff = 8800
   } = params;
 
   const t0 = Math.max(0, startTime);
@@ -2387,7 +2520,7 @@ function triggerLabKick(ctx, dest, params, startTime, trackIdx = null) {
 
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.setValueAtTime(11000, t0);
+  lp.frequency.setValueAtTime(Math.max(300, Math.min(14000, cutoff)), t0);
   chain(lp);
 
   const outGain = ctx.createGain();
@@ -2416,17 +2549,18 @@ function triggerLabKick(ctx, dest, params, startTime, trackIdx = null) {
   subOsc.stop(stopAt);
   if (clickSrc) clickSrc.stop(t0 + 0.02);
 
-  registerVoice(trackIdx, () => {
+  registerVoice(trackIdx, (stopAt) => {
     try {
-      outGain.gain.cancelScheduledValues(ctx.currentTime);
-      outGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      subGain.gain.cancelScheduledValues(ctx.currentTime);
-      subGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      osc.stop();
-      subOsc.stop();
-      if (clickSrc) clickSrc.stop();
+      const cutAt = Math.max(ctx.currentTime, Number.isFinite(stopAt) ? stopAt : ctx.currentTime);
+      outGain.gain.cancelScheduledValues(cutAt);
+      outGain.gain.setValueAtTime(0.0001, cutAt);
+      subGain.gain.cancelScheduledValues(cutAt);
+      subGain.gain.setValueAtTime(0.0001, cutAt);
+      osc.stop(cutAt + 0.003);
+      subOsc.stop(cutAt + 0.003);
+      if (clickSrc) clickSrc.stop(cutAt + 0.003);
     } catch (e) {}
-  });
+  }, t0);
 }
 
 function setLabPreset(key, silent = false) {

@@ -113,6 +113,7 @@
   <button type="button" id="chat-dock-btn" class="chat-dock-btn" onclick="toggleChatDrawer(true)" aria-label="Studio Live-Chat öffnen">
     <span class="live-dot"></span>
     <span>CHAT</span>
+    <span id="chat-unread-dot" class="chat-unread-dot" hidden aria-hidden="true"></span>
   </button>
 
   <aside id="chat-drawer" class="chat-drawer" aria-label="Studio Live-Chat">
@@ -187,9 +188,6 @@
           <span data-i18n="top_dev_exports">DEV .WAV EXPORTE:</span> <span id="wav-download-count">0</span>
         </div>
         <div class="credit-badge" id="ui-credits-badge">0 / 5 FREE</div>
-        <button type="button" id="btn-role-code" class="btn btn-ghost" style="padding: 8px 12px; font-size: 0.8rem;" onclick="openRoleModal()" data-i18n="top_tester_code">
-          Tester-Code
-        </button>
         <button type="button" id="btn-open-login" class="btn btn-cyan" style="padding: 8px 14px; font-size: 0.8rem;" onclick="openAuthModal('login')" data-i18n="top_login_btn">
           Anmelden / Registrieren
         </button>
@@ -222,7 +220,7 @@
         <div>
           <div class="pill-badge">
             <span class="live-dot"></span> SVENTEKK AUDIO LAB
-            <span class="version-tag" id="header-version-badge">VERSION 0.5</span>
+            <span class="version-tag" id="header-version-badge">VERSION 0.6</span>
             <span class="version-tag" style="color: var(--cyan);" data-i18n="hero_beginner_tag">FÜR ANFÄNGER</span>
           </div>
           <h1 data-i18n-html="hero_title_html">Hardtekk &amp; <span class="accent">Uptempo</span> Sample Studio</h1>
@@ -232,6 +230,10 @@
 
           <div class="studio-notice-box" data-i18n-html="hero_notice_html">
             <strong>Wofür ist diese Website?</strong> Hier werden <strong>keine fertigen KI-Lieder</strong> generiert! Du baust dir hier per Echtzeit-Synthese eigene Kicks, Bässe, Snares, Melodie-Phrasen und komplette Pattern-Loops als <strong>.WAV-Samples</strong>, um sie danach auf deiner <strong>Korg Electribe 2</strong> oder in <strong>FL Studio</strong> zu arrangieren, zu schneiden und weiterzubearbeiten.
+          </div>
+
+          <div class="studio-notice-box" style="margin-top: 8px; border-color: rgba(255, 107, 0, 0.38);" data-i18n-html="hero_tester_notice_html">
+            <strong>Du willst Tester werden?</strong> Dann folge mir auf <a href="https://www.tiktok.com/@sventekk07" target="_blank" rel="noopener noreferrer" style="color: var(--cyan); font-weight: 700;">TikTok (@sventekk07)</a> und auf <a href="https://www.instagram.com/sventekk07/" target="_blank" rel="noopener noreferrer" style="color: var(--orange); font-weight: 700;">Instagram (@sventekk07)</a>!
           </div>
         </div>
 
@@ -254,26 +256,26 @@
         </div>
       </header>
 
-      <!-- NEU IN VERSION 0.5 -->
+      <!-- NEU IN VERSION 0.6 -->
       <details class="changelog-bar">
         <summary class="changelog-head fold-summary">
           <div class="changelog-title">
-            <span class="chip">UPDATE V 0.5</span>
-            <h2 data-i18n="cl_title">Neu in Version 0.5</h2>
+            <span class="chip">UPDATE V 0.6</span>
+            <h2 data-i18n="cl_title">Neu in Version 0.6</h2>
           </div>
         </summary>
         <div class="changelog-grid">
           <div class="changelog-item purple">
-            <div class="changelog-item-title" data-i18n="cl_1_title">DE / EN &amp; Live-Chat</div>
-            <p data-i18n-html="cl_1_html">Komplette <strong>DE / EN</strong>-Übersetzung, geschützter Studio-Chat mit Rollen-Badges &amp; Entwickler-Moderation.</p>
+            <div class="changelog-item-title" data-i18n="cl_1_title">FL Studio VST3-Plugin (Tester)</div>
+            <p data-i18n-html="cl_1_html">Neuer <strong>SVENTEKK Kick Builder Pro</strong> für FL Studio (Account-Login, Update-Checker, <strong>?-Hilfe</strong> an jedem Regler, 10 Punch/Tail-Styles, 2&times;-Drive, Drag &amp; Drop &amp; WAV-Export).</p>
           </div>
           <div class="changelog-item orange">
-            <div class="changelog-item-title" data-i18n="cl_2_title">Creator-Rolle &amp; Preset-Wall</div>
-            <p data-i18n-html="cl_2_html">Neue <strong>Creator</strong>-Rolle mit Community Preset-Wall zum Teilen &amp; 1-Klick-Laden von Kicks, Uptempo &amp; Bass.</p>
+            <div class="changelog-item-title" data-i18n="cl_2_title">Sequenzer-Timing &amp; Master-Volume</div>
+            <p data-i18n-html="cl_2_html">Neuer <strong>Lookahead-Scheduler</strong> für exaktes Timing ohne Versatz, plus <strong>Master Lautstärke</strong> direkt im Sequenzer.</p>
           </div>
           <div class="changelog-item cyan">
-            <div class="changelog-item-title" data-i18n="cl_3_title">Voice-Tag &amp; Live-Oszilloskop</div>
-            <p data-i18n-html="cl_3_html">Neuer <strong>Producer Tag &amp; Voice</strong> Generator, Echtzeit-Wellenform, 2-Stufen-Uptempo &amp; Korg-Kurznamen.</p>
+            <div class="changelog-item-title" data-i18n="cl_3_title">Snare, Hardtekk Lab &amp; Chat-Punkt</div>
+            <p data-i18n-html="cl_3_html"><strong>Snare-Modul</strong> auf 6 Styles + Snap/Noise/Cutoff erweitert, <strong>Hardtekk Lab Cutoff</strong> &amp; Live-Benachrichtigungspunkt am Chat.</p>
           </div>
         </div>
       </details>
@@ -305,6 +307,38 @@
           </div>
         </div>
         </details>
+      </section>
+
+      <!-- FL STUDIO VST3 PLUGIN (NUR FÜR TESTER) -->
+      <section class="panel-box" id="tester-vst3-box" style="margin-bottom: 18px; border-color: rgba(0, 240, 255, 0.34);">
+        <div class="card-top">
+          <div>
+            <span class="chip" style="margin-bottom: 6px;" data-i18n="vst3_badge">EARLY ACCESS v0.1 · NUR FÜR TESTER · FL STUDIO VST3</span>
+            <h3 style="font-size: 1.08rem;" data-i18n="vst3_title">SVENTEKK Kick Builder Pro v0.1 (Early Access)</h3>
+          </div>
+          <span class="chip orange">EARLY ACCESS · WINDOWS VST3</span>
+        </div>
+        <p class="card-sub" data-i18n="vst3_sub">
+          Early-Access-Version (v0.1) unseres eigenen Uptempo &amp; Hardtekk VST3-Plugins direkt für FL Studio: 10 Punch- &amp; 10 Tail-Styles, Live-Wellenform, 6 Distortion-Modi, 3-Band EQ, OTT-Punch, Stereo-Width &amp; eigene Sounds reinziehen.
+        </p>
+
+        <div id="vst3-locked-view" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px; background: rgba(255, 107, 0, 0.08); border: 1px solid rgba(255, 107, 0, 0.28);">
+          <span style="font-size: 0.85rem; color: var(--text-dim);" data-i18n-html="vst3_locked_html">
+            🔒 Exklusiver Download nur für angemeldete <strong>Tester</strong> (und Creator/Entwickler).
+          </span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a href="https://discord.gg/jubxwavZa" target="_blank" rel="noopener noreferrer" class="btn btn-discord" data-i18n="vst3_btn_dc">Tester werden (Discord)</a>
+          </div>
+        </div>
+
+        <div id="vst3-unlocked-view" style="display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.34);">
+          <div style="font-size: 0.84rem; color: var(--text-dim);" data-i18n-html="vst3_unlocked_html">
+            ✅ <strong>Für deinen Tester-Account freigeschaltet!</strong> ZIP entpacken → <code>Install_VST3_Admin.bat</code> starten → in FL Studio scannen &amp; anmelden (alle 7 Tage 1× Internet-Check nötig).
+          </div>
+          <a href="SVENTEKK_KickBuilder_VST3.zip" download="SVENTEKK_KickBuilder_VST3.zip" class="btn btn-orange" data-i18n="vst3_btn_dl">
+            ⬇ VST3-Plugin herunterladen (.ZIP)
+          </a>
+        </div>
       </section>
 
       <!-- 01: SYNTH GENERATOREN -->
@@ -373,6 +407,20 @@
                   <span class="num-unit"><input type="number" class="num-box" id="num-drive" min="1" max="35" step="0.5" value="5.5"></span>
                 </label>
                 <input type="range" id="drive" min="1" max="35" step="0.5" value="5.5">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span data-i18n="m1_dist">Distortion (Hardtekk Clip)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-kick-dist" min="0" max="1" step="0.05" value="0.45"></span>
+                </label>
+                <input type="range" id="kick_dist" min="0" max="1" step="0.05" value="0.45">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span data-i18n="m1_cutoff">Filter-Cutoff (Klangfarbe)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-kick-cutoff" min="350" max="12000" step="50" value="7500"> Hz</span>
+                </label>
+                <input type="range" id="kick_cutoff" min="350" max="12000" step="50" value="7500">
               </div>
               <div class="slider-item">
                 <label>
@@ -616,6 +664,13 @@
                 </label>
                 <input type="range" id="lab_bite" min="0" max="12" step="0.5" value="4">
               </div>
+              <div class="slider-item">
+                <label>
+                  <span data-i18n="lab_cutoff">Filter-Cutoff (Klangfarbe)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-lab-cutoff" min="350" max="12000" step="50" value="8800"> Hz</span>
+                </label>
+                <input type="range" id="lab_cutoff" min="350" max="12000" step="50" value="8800">
+              </div>
             </div>
 
             <div class="lab-pill-label" style="margin-top: 12px;" data-i18n="lab_preview_label">Kick-Wellenform (Vorschau, orange = hartes Clipping)</div>
@@ -641,15 +696,32 @@
               <button type="button" class="style-btn snare-style active" data-snaremode="snare" onclick="setSnareMode('snare')">Tekk Snare</button>
               <button type="button" class="style-btn snare-style" data-snaremode="clap" onclick="setSnareMode('clap')">Rave Clap</button>
               <button type="button" class="style-btn snare-style" data-snaremode="rim" onclick="setSnareMode('rim')">Industrial Rim</button>
+              <button type="button" class="style-btn snare-style" data-snaremode="uptempo" onclick="setSnareMode('uptempo')">Uptempo Snare</button>
+              <button type="button" class="style-btn snare-style" data-snaremode="gabber909" onclick="setSnareMode('gabber909')">909 Gabber</button>
+              <button type="button" class="style-btn snare-style" data-snaremode="laser" onclick="setSnareMode('laser')">Laser Zap</button>
             </div>
 
             <div class="sliders">
               <div class="slider-item">
                 <label>
                   <span data-i18n="m4_tone">Snare-Ton (Pitch)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-tone" min="110" max="520" step="1" value="210"> Hz</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-tone" min="110" max="750" step="1" value="210"> Hz</span>
                 </label>
-                <input type="range" id="snare_tone" min="110" max="520" step="1" value="210">
+                <input type="range" id="snare_tone" min="110" max="750" step="1" value="210">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span data-i18n="m4_snap">Punch / Pitch-Sweep</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-snap" min="1.2" max="4.0" step="0.1" value="2.2"> x</span>
+                </label>
+                <input type="range" id="snare_snap" min="1.2" max="4.0" step="0.1" value="2.2">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span data-i18n="m4_noise">Noise-Anteil (Teppich)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-noise" min="0" max="1.5" step="0.05" value="0.85"></span>
+                </label>
+                <input type="range" id="snare_noise" min="0" max="1.5" step="0.05" value="0.85">
               </div>
               <div class="slider-item">
                 <label>
@@ -667,10 +739,17 @@
               </div>
               <div class="slider-item">
                 <label>
-                  <span data-i18n="m4_drive">Snare-Drive (Härte)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-drive" min="1" max="20" step="0.5" value="3.5"></span>
+                  <span data-i18n="m4_cutoff">Filter-Cutoff (Helligkeit)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-cutoff" min="1200" max="12000" step="100" value="8500"> Hz</span>
                 </label>
-                <input type="range" id="snare_drive" min="1" max="20" step="0.5" value="3.5">
+                <input type="range" id="snare_cutoff" min="1200" max="12000" step="100" value="8500">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span data-i18n="m4_drive">Snare-Drive (Härte)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-drive" min="1" max="25" step="0.5" value="3.5"></span>
+                </label>
+                <input type="range" id="snare_drive" min="1" max="25" step="0.5" value="3.5">
               </div>
               <div class="slider-item">
                 <label>
@@ -869,13 +948,20 @@
           </div>
         </div>
 
-        <div style="margin-bottom: 18px; max-width: 380px;">
+        <div class="controls-grid" style="margin-bottom: 18px; max-width: 780px;">
           <div class="slider-item">
             <label>
               <span data-i18n="seq_bpm">Master Tempo</span>
               <span class="num-unit"><input type="number" class="num-box" id="num-bpm" min="120" max="260" step="1" value="180"> BPM</span>
             </label>
             <input type="range" id="bpm" min="120" max="260" step="1" value="180">
+          </div>
+          <div class="slider-item">
+            <label>
+              <span data-i18n="seq_master_vol">Master Lautstärke</span>
+              <span class="num-unit"><input type="number" class="num-box" id="num-master-vol" min="0" max="100" step="1" value="85"> %</span>
+            </label>
+            <input type="range" id="master_vol" min="0" max="100" step="1" value="85">
           </div>
         </div>
 
@@ -949,7 +1035,7 @@
       <!-- 05: FEEDBACK & FIX-NOTIZBLOCK -->
       <div class="section-head">
         <h2 class="section-title" id="sec-feedback"><span class="section-num">05</span> <span data-i18n="sec_06">Feedback &amp; Offene Fixes</span></h2>
-        <span class="chip" id="feedback-version-chip">V 0.5</span>
+        <span class="chip" id="feedback-version-chip">V 0.6</span>
       </div>
 
       <div class="modules-grid">
@@ -1031,6 +1117,14 @@
               <strong class="admin-stat-val" id="admin-stat-team">-</strong>
             </div>
           </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.22);">
+            <strong style="font-size: 0.82rem; color: var(--cyan);">VST3 Update-Hinweis:</strong>
+            <input type="text" id="admin-vst3-version" maxlength="20" placeholder="0.1" style="width: 90px; padding: 6px 9px; font-size: 0.8rem;">
+            <input type="text" id="admin-vst3-url" maxlength="260" placeholder="https://..." style="flex: 1; min-width: 200px; padding: 6px 9px; font-size: 0.8rem;">
+            <button type="button" class="btn btn-cyan" style="padding: 6px 12px; font-size: 0.78rem; flex: 0 0 auto;" onclick="savePluginUpdateInfo()">Update-Info speichern</button>
+          </div>
+
           <h3 style="font-size: 0.98rem; margin-bottom: 6px;" data-i18n-html="admin_users_title_html">Registrierte Accounts, Ränge &amp; Moderation (<code>studio_profiles</code>)</h3>
           <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 10px;" data-i18n-html="admin_users_sub_html">
             Als <strong>Entwickler</strong> kannst du Ränge (<code>free</code>, <code>tester</code>, <code>creator</code>, <code>entwickler</code>) vergeben sowie Nutzer stummen, kicken oder bannen.
@@ -1072,7 +1166,7 @@
       </div>
 
       <footer>
-        SVENTEKK Audio Lab &middot; <strong id="footer-version-text">Version 0.5</strong> &middot; <span data-i18n="footer_suffix">Modular Web Audio Synthesizer (Keine KI-Songs)</span>
+        SVENTEKK Audio Lab &middot; <strong id="footer-version-text">Version 0.6</strong> &middot; <span data-i18n="footer_suffix">Modular Web Audio Synthesizer (Keine KI-Songs)</span>
       </footer>
 
     </div>

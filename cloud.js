@@ -1,7 +1,7 @@
 /* =========================================================================
    1. KONSTANTEN, SPRACHE (DE / EN) & STATUSVARIABLEN
    ========================================================================= */
-const APP_VERSION = '0.5';
+const APP_VERSION = '0.6';
 
 const SUPABASE_URL = 'https://zrdturntjcdvazyrrskk.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpyZHR1cm50amNkdmF6eXJyc2trIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0Njc2NTEsImV4cCI6MjExMTA0MzY1MX0.-mhnNpMM096PZeo-Xxf0zrjycnCyP0V9sKLjMExIofI';
@@ -20,6 +20,8 @@ let currentUser = null;
 let selectedRating = 5;
 let currentLang = 'de';
 let chatMessages = [];
+let lastKnownChatMsgId = null;
+let hasUnreadChat = false;
 let creatorPresets = [];
 let chatPollTimer = null;
 let chatPollTicks = 0;
@@ -162,18 +164,19 @@ const I18N = {
     hero_title_html: 'Hardtekk &amp; <span class="accent">Uptempo</span> Sample Studio',
     hero_desc: 'Einsteigerfreundliche Synthesizer-Werkstatt speziell für Anfänger – bau dir eigene Hardtekk- & Uptempo-Kicks, Basslines, Snares, Hat-Rolls und Rave-Melodien (mit ?-Erklärungen an jedem Regler).',
     hero_notice_html: '<strong>Wofür ist diese Website?</strong> Hier werden <strong>keine fertigen KI-Lieder</strong> generiert! Du baust dir hier per Echtzeit-Synthese eigene Kicks, Bässe, Snares, Melodie-Phrasen und komplette Pattern-Loops als <strong>.WAV-Samples</strong>, um sie danach auf deiner <strong>Korg Electribe 2</strong> oder in <strong>FL Studio</strong> zu arrangieren, zu schneiden und weiterzubearbeiten.',
+    hero_tester_notice_html: '<strong>Du willst Tester werden?</strong> Dann folge mir auf <a href="https://www.tiktok.com/@sventekk07" target="_blank" rel="noopener noreferrer" style="color: var(--cyan); font-weight: 700;">TikTok (@sventekk07)</a> und auf <a href="https://www.instagram.com/sventekk07/" target="_blank" rel="noopener noreferrer" style="color: var(--orange); font-weight: 700;">Instagram (@sventekk07)</a>!',
     hero_status_right: 'KEINE KI · 100% SYNTHESE',
     hero_status_ready: 'BEREIT ZUM SCHRAUBEN',
     hero_discord_pill: 'Discord Server',
 
-    cl_title: 'Neu in Version 0.5',
+    cl_title: 'Neu in Version 0.6',
     cl_korg_btn: 'Korg Live öffnen →',
-    cl_1_title: 'Hardtekk Kick Lab (Distortion)',
-    cl_1_html: 'Eigenes <strong>Kick Lab</strong> mit 3-stufiger Verzerrung (Saturation, Hard-Clip, Wavefold), Bitcrush, Sub-Layer &amp; Wellenform.',
-    cl_2_title: 'Aufgeräumtes Studio-Layout',
-    cl_2_html: 'Neue <strong>Sticky Navigation</strong>, kompaktere Topbar und einklappbare Info-Bereiche für schnelleren Zugriff auf die Module.',
-    cl_3_title: 'Korg Live Studio v0.5',
-    cl_3_html: '<strong>Audio-In Gain</strong>-Regler, Quick-Themes, Wake Lock, editierbarer Untertitel, Auto-Save &amp; versteckter Mauszeiger im HUD-Aus-Modus.',
+    cl_1_title: 'FL Studio VST3-Plugin (Tester)',
+    cl_1_html: 'Neuer <strong>SVENTEKK Kick Builder Pro</strong> für FL Studio (Account-Login, Update-Checker, <strong>?-Hilfe</strong> an jedem Regler, 10 Punch/Tail-Styles, 2&times;-Drive, Drag &amp; Drop &amp; WAV-Export).',
+    cl_2_title: 'Sequenzer-Timing &amp; Master-Volume',
+    cl_2_html: 'Neuer <strong>Lookahead-Scheduler</strong> für exaktes Timing ohne Versatz, plus <strong>Master Lautstärke</strong> direkt im Sequenzer.',
+    cl_3_title: 'Snare, Hardtekk Lab &amp; Chat-Punkt',
+    cl_3_html: '<strong>Snare-Modul</strong> auf 6 Styles + Snap/Noise/Cutoff erweitert, <strong>Hardtekk Lab Cutoff</strong> &amp; Live-Benachrichtigungspunkt am Chat.',
 
     dc_pill: 'DISCORD COMMUNITY · SVENTEKK-LAB',
     dc_title: 'Du willst Tester oder Creator werden?',
@@ -183,6 +186,15 @@ const I18N = {
     dc_tester_html: 'Unbegrenzte <strong>.WAV-Exporte</strong>, neue Synthesizer-Module &amp; Updates vorab testen. Auf Discord anmelden und direkt im Kanal <code>#tester-anmeldung</code> bewerben.',
     dc_creator_title: 'Creator werden',
     dc_creator_html: 'Eigene Hardtekk-/Uptempo-Kicks, Presets, Tracks oder Content rund um SVENTEKK teilen. Auf Discord anmelden und direkt im Kanal <code>#creator-anmeldung</code> bewerben.',
+
+    vst3_badge: 'EARLY ACCESS v0.1 · NUR FÜR TESTER · FL STUDIO VST3',
+    vst3_title: 'SVENTEKK Kick Builder Pro v0.1 (Early Access)',
+    vst3_sub: 'Early-Access-Version (v0.1) unseres eigenen Uptempo & Hardtekk VST3-Plugins direkt für FL Studio: 10 Punch- & 10 Tail-Styles, Live-Wellenform, 6 Distortion-Modi, 3-Band EQ, OTT-Punch, Stereo-Width & eigene Sounds reinziehen.',
+    vst3_locked_html: '🔒 Exklusiver Download nur für angemeldete <strong>Tester</strong> (und Creator/Entwickler).',
+    vst3_btn_code: 'Tester-Code eingeben',
+    vst3_btn_dc: 'Tester werden (Discord)',
+    vst3_unlocked_html: '✅ <strong>Für deinen Tester-Account freigeschaltet!</strong> ZIP entpacken → <code>Install_VST3_Admin.bat</code> starten → in FL Studio scannen &amp; anmelden (alle 7 Tage 1× Internet-Check nötig).',
+    vst3_btn_dl: '⬇ VST3-Plugin herunterladen (.ZIP)',
 
     sec_01: 'Multi-Genre Sound-Synthese Module',
     sec_02: '16-Step Live Groovebox & Kompletter Loop-Export',
@@ -226,6 +238,7 @@ const I18N = {
     lab_sub: 'Sauberer Sub-Layer',
     lab_mid: 'Mitten-Cut (Hohlheit)',
     lab_bite: 'Bite (Höhen-Punch)',
+    lab_cutoff: 'Filter-Cutoff (Klangfarbe)',
     lab_preview_label: 'Kick-Wellenform (Vorschau, orange = hartes Clipping)',
     lab_seq_off: 'Kick im Sequenzer: AUS',
     lab_seq_on: 'Kick im Sequenzer: AN',
@@ -259,6 +272,8 @@ const I18N = {
     m1_tail: 'Sub-Tail / Rumble-Dicke',
     m1_crunch: 'Crunch / Metall-Anteil',
     m1_drive: 'Drive (Verzerrung)',
+    m1_dist: 'Distortion (Hardtekk Clip)',
+    m1_cutoff: 'Filter-Cutoff (Klangfarbe)',
     m1_len: 'Länge',
 
     m2_title: 'Uptempo Piep / Zaag Kick',
@@ -281,8 +296,11 @@ const I18N = {
     m4_title: 'Snares, Claps & Hat-Rolls',
     m4_sub: 'Snare-, Clap- und Rim-Synthese mit Filter, Drive & 16tel-Hi-Hat Rolls.',
     m4_tone: 'Snare-Ton (Pitch)',
+    m4_snap: 'Punch / Pitch-Sweep',
+    m4_noise: 'Noise-Anteil (Teppich)',
     m4_len: 'Snare-Länge (Decay)',
     m4_filter: 'Noise-Filter (Hochpass)',
+    m4_cutoff: 'Filter-Cutoff (Helligkeit)',
     m4_drive: 'Snare-Drive (Härte)',
     m4_hits: 'Roll-Schläge',
 
@@ -313,6 +331,7 @@ const I18N = {
     seq_dl: '⬇ Kompletter Loop (.WAV)',
     seq_clear: 'Leeren',
     seq_bpm: 'Master Tempo',
+    seq_master_vol: 'Master Lautstärke',
 
     lib_title: 'Eigene Audio-Clips & Kicks vorhören',
     lib_sub: 'Lade eigene .WAV oder .MP3 Dateien direkt im Browser zum Gegenhören.',
@@ -466,18 +485,19 @@ const I18N = {
     hero_title_html: 'Hardtekk &amp; <span class="accent">Uptempo</span> Sample Studio',
     hero_desc: 'Beginner-friendly synthesizer workshop built for newcomers – create your own Hardtekk & Uptempo kicks, basslines, snares, hat rolls and rave melodies (with ? help on every knob).',
     hero_notice_html: '<strong>What is this website for?</strong> No AI-generated songs here! You synthesize your own kicks, basses, snares, melody phrases and full pattern loops as <strong>.WAV samples</strong> to arrange, chop and process on your <strong>Korg Electribe 2</strong> or in <strong>FL Studio</strong>.',
+    hero_tester_notice_html: '<strong>Want to become a tester?</strong> Follow me on <a href="https://www.tiktok.com/@sventekk07" target="_blank" rel="noopener noreferrer" style="color: var(--cyan); font-weight: 700;">TikTok (@sventekk07)</a> and <a href="https://www.instagram.com/sventekk07/" target="_blank" rel="noopener noreferrer" style="color: var(--orange); font-weight: 700;">Instagram (@sventekk07)</a>!',
     hero_status_right: 'NO AI · 100% SYNTHESIS',
     hero_status_ready: 'READY TO SYNTHESIZE',
     hero_discord_pill: 'Discord Server',
 
-    cl_title: 'New in Version 0.5',
+    cl_title: 'New in Version 0.6',
     cl_korg_btn: 'Open Korg Live →',
-    cl_1_title: 'Hardtekk Kick Lab (Distortion)',
-    cl_1_html: 'Dedicated <strong>Kick Lab</strong> with 3-stage distortion (Saturation, Hard Clip, Wavefold), Bitcrush, clean Sub layer &amp; waveform.',
-    cl_2_title: 'Cleaner Studio Layout',
-    cl_2_html: 'New <strong>Sticky Navigation</strong>, slimmer topbar and collapsible info panels for instant access to all synth modules.',
-    cl_3_title: 'Korg Live Studio v0.5',
-    cl_3_html: '<strong>Audio-In Gain</strong> knob, quick show themes, Wake Lock, editable subtitle, auto-save &amp; auto-hidden cursor.',
+    cl_1_title: 'FL Studio VST3 Plugin (Testers)',
+    cl_1_html: 'New <strong>SVENTEKK Kick Builder Pro</strong> for FL Studio (account login, update checker, <strong>? help</strong> on every knob, 10 Punch/Tail styles, 2&times; drive, drag &amp; drop &amp; WAV export).',
+    cl_2_title: 'Sequencer Timing &amp; Master Volume',
+    cl_2_html: 'New <strong>lookahead scheduler</strong> for rock-solid timing without drift, plus global <strong>Master Volume</strong> in the sequencer.',
+    cl_3_title: 'Snare, Hardtekk Lab &amp; Chat Dot',
+    cl_3_html: '<strong>Snare module</strong> expanded to 6 styles + Snap/Noise/Cutoff, <strong>Hardtekk Lab Cutoff</strong> &amp; unread dot on the live chat button.',
 
     dc_pill: 'DISCORD COMMUNITY · SVENTEKK-LAB',
     dc_title: 'Want to become a Tester or Creator?',
@@ -487,6 +507,15 @@ const I18N = {
     dc_tester_html: 'Unlimited <strong>.WAV exports</strong>, early access to new synth modules &amp; updates. Join Discord and apply in <code>#tester-anmeldung</code>.',
     dc_creator_title: 'Become a Creator',
     dc_creator_html: 'Share your own Hardtekk/Uptempo kicks, presets, tracks or SVENTEKK content. Join Discord and apply in <code>#creator-anmeldung</code>.',
+
+    vst3_badge: 'EARLY ACCESS v0.1 · TESTERS ONLY · FL STUDIO VST3',
+    vst3_title: 'SVENTEKK Kick Builder Pro v0.1 (Early Access)',
+    vst3_sub: 'Early Access version (v0.1) of our own Uptempo & Hardtekk VST3 plugin directly for FL Studio: 10 Punch & 10 Tail styles, live waveform, 6 distortion modes, 3-band EQ, OTT punch, stereo width & custom sound import.',
+    vst3_locked_html: '🔒 Exclusive download for logged-in <strong>Testers</strong> (and Creators/Developers) only.',
+    vst3_btn_code: 'Enter Tester Code',
+    vst3_btn_dc: 'Become a Tester (Discord)',
+    vst3_unlocked_html: '✅ <strong>Unlocked for your Tester account!</strong> Unzip → run <code>Install_VST3_Admin.bat</code> → scan in FL Studio &amp; log in (requires internet check once every 7 days).',
+    vst3_btn_dl: '⬇ Download VST3 Plugin (.ZIP)',
 
     sec_01: 'Multi-Genre Sound Synthesis Modules',
     sec_02: '16-Step Live Groovebox & Full Loop Export',
@@ -530,6 +559,7 @@ const I18N = {
     lab_sub: 'Clean Sub Layer',
     lab_mid: 'Mid Cut (Hollow)',
     lab_bite: 'Bite (High Punch)',
+    lab_cutoff: 'Filter Cutoff (Tone)',
     lab_preview_label: 'Kick waveform (preview, orange = hard clipping)',
     lab_seq_off: 'Sequencer kick: OFF',
     lab_seq_on: 'Sequencer kick: ON',
@@ -563,6 +593,8 @@ const I18N = {
     m1_tail: 'Sub Tail / Rumble Weight',
     m1_crunch: 'Crunch / Metallic Grit',
     m1_drive: 'Drive (Distortion)',
+    m1_dist: 'Distortion (Hardtekk Clip)',
+    m1_cutoff: 'Filter Cutoff (Tone)',
     m1_len: 'Length',
 
     m2_title: 'Uptempo Piep / Zaag Kick',
@@ -585,8 +617,11 @@ const I18N = {
     m4_title: 'Snares, Claps & Hat Rolls',
     m4_sub: 'Snare, clap and rim synthesis with filter, drive & 16th hi-hat rolls.',
     m4_tone: 'Snare Pitch (Tone)',
+    m4_snap: 'Punch / Pitch Sweep',
+    m4_noise: 'Noise Level (Sizzle)',
     m4_len: 'Snare Length (Decay)',
     m4_filter: 'Noise Filter (Highpass)',
+    m4_cutoff: 'Filter Cutoff (Brightness)',
     m4_drive: 'Snare Drive (Punch)',
     m4_hits: 'Roll Hits',
 
@@ -617,6 +652,7 @@ const I18N = {
     seq_dl: '⬇ Full Loop (.WAV)',
     seq_clear: 'Clear',
     seq_bpm: 'Master Tempo',
+    seq_master_vol: 'Master Volume',
 
     lib_title: 'Preview Custom Audio Clips & Kicks',
     lib_sub: 'Load your own .WAV or .MP3 files directly in the browser to compare.',
@@ -833,6 +869,8 @@ const HELP_TEXTS = {
     kick_tail: 'Lautstärke und Dicke des tiefen Sub-Ausklangs (Rumble).',
     kick_crunch: 'Mischt gefiltertes Rauschen in die Zerre – ideal für Schranz & Industrial.',
     drive: 'Stärke der Verzerrung (WaveShaper) – je höher, desto härter und rauer der Kick.',
+    kick_dist: 'Zweite Hardtekk-Clip-Stufe – schneidet die Spitzen hart ab für direkten Tekk-Biss.',
+    kick_cutoff: 'Tiefpass-Filter nach der Verzerrung – tiefer = dumpfer Sub-Tekk, höher = aggressiver Hardtekk-Biss.',
     dauer: 'Gesamtlänge des Kicks in Sekunden (kürzer für schnelles Tempo, länger für Rumble).',
 
     up_start: 'Tonhöhe des vorderen Piep-/Tok-Anschlags – höher = typischer heller Piep-Kick.',
@@ -859,10 +897,14 @@ const HELP_TEXTS = {
     lab_sub: 'Mischt einen unverzerrten Sinus-Sub darunter, damit der Druck nicht verloren geht.',
     lab_mid: 'Senkt matschige Mitten bei 380 Hz ab – sorgt für den hohlen Tekk-Charakter.',
     lab_bite: 'Hebt Präsenz-Höhen bei 2.4 kHz an, damit der Kick sich im Mix durchsetzt.',
+    lab_cutoff: 'Tiefpass-Filter am Ende der Distortion – macht den Kick von dumpfem Sub bis grell abstimmbar.',
 
-    snare_tone: 'Grundton-Höhe des Snare-/Rim-Kessels.',
+    snare_tone: 'Grundton-Höhe des Snare-/Rim-/Laser-Kessels.',
+    snare_snap: 'Wie stark der Anschlag von hoch nach tief fällt – höher = mehr Knack oder Laser-Zap.',
+    snare_noise: 'Lautstärke des Rausch-Teppichs im Vergleich zum Kessel-Ton.',
     snare_len: 'Wie lange die Snare/Clap ausklingt.',
     snare_filter: 'Hochpass-Filter für das Rauschen – höher = dünner/schärfer, tiefer = bauchiger.',
+    snare_cutoff: 'Tiefpass-Filter nach der Zerre – nimmt zu grelle Höhen raus oder öffnet sie voll.',
     snare_drive: 'Verzerrung für härtere, druckvollere Snares und Rims.',
     hat_hits: 'Anzahl der Hi-Hat-Schläge im Roll (im aktuellen Master-Tempo).',
 
@@ -874,7 +916,8 @@ const HELP_TEXTS = {
     tag_speed: 'Wie schnell die Stimme den Text spricht.',
     tag_drive: 'Verzerrung/Härte auf deiner 3s-Mikrofon-Aufnahme (mit Echo-FX).',
 
-    bpm: 'Master-Geschwindigkeit in Beats Pro Minute für Sequenzer, Hat-Rolls & Melodien.'
+    bpm: 'Master-Geschwindigkeit in Beats Pro Minute für Sequenzer, Hat-Rolls & Melodien.',
+    master_vol: 'Gesamtlautstärke für das komplette Live-Studio (Sequenzer, Synths, Vorschau & Voice-Tag).'
   },
   en: {
     mod_kick: 'Generates classic Hardtekk, Gabber, Industrial, Schranz & Hard Techno kicks via pitch sweep and distortion.',
@@ -891,6 +934,8 @@ const HELP_TEXTS = {
     kick_tail: 'Volume and thickness of the low sub-bass tail / rumble.',
     kick_crunch: 'Blends filtered noise into the distortion – great for Schranz & Industrial.',
     drive: 'Distortion intensity (WaveShaper) – higher values make the kick harder and grittier.',
+    kick_dist: 'Second Hardtekk clip stage – hard-clips peaks for raw Tekk punch and bite.',
+    kick_cutoff: 'Lowpass filter after distortion – lower = darker sub-tekk, higher = aggressive Hardtekk bite.',
     dauer: 'Total kick length in seconds (shorter for fast BPM, longer for rumble).',
 
     up_start: 'Pitch of the front Piep/Tok transient – higher = brighter Piep kick.',
@@ -917,10 +962,14 @@ const HELP_TEXTS = {
     lab_sub: 'Blends a clean, undistorted sine sub underneath to keep low-end weight.',
     lab_mid: 'Cuts boxy mids around 380 Hz for that hollow Tekk tone.',
     lab_bite: 'Boosts presence around 2.4 kHz so the kick cuts through the mix.',
+    lab_cutoff: 'Lowpass filter at the end of the distortion chain – shapes the kick from dark sub to bright bite.',
 
-    snare_tone: 'Fundamental pitch of the snare or rim body.',
+    snare_tone: 'Fundamental pitch of the snare, rim or laser body.',
+    snare_snap: 'How strongly the pitch drops on impact – higher = snappier punch or laser zap.',
+    snare_noise: 'Level of the noise tail relative to the body tone.',
     snare_len: 'How long the snare or clap rings out.',
     snare_filter: 'Highpass filter for the noise layer – higher = thinner/crisper, lower = fuller.',
+    snare_cutoff: 'Lowpass filter after distortion – tames harsh highs or opens up full brightness.',
     snare_drive: 'Distortion for harder, punchier snares and rims.',
     hat_hits: 'Number of hi-hat hits in the roll (synced to master BPM).',
 
@@ -932,7 +981,8 @@ const HELP_TEXTS = {
     tag_speed: 'How fast the voice speaks the text.',
     tag_drive: 'Distortion/drive applied to your 3s mic recording (with echo FX).',
 
-    bpm: 'Master tempo in Beats Per Minute for sequencer, hat rolls & melodies.'
+    bpm: 'Master tempo in Beats Per Minute for sequencer, hat rolls & melodies.',
+    master_vol: 'Overall output volume for the entire live studio (sequencer, synths, previews & voice tag).'
   }
 };
 
@@ -1529,12 +1579,16 @@ function updateAccountUI() {
     timerEl.innerText = t('guest_timer');
     badgeEl.innerText = t('badge_login_needed');
     badgeEl.className = 'credit-badge empty';
-    roleCodeBtn.style.display = 'none';
+    if (roleCodeBtn) roleCodeBtn.style.display = 'none';
     loginBtn.style.display = 'inline-block';
     logoutBtn.style.display = 'none';
     adminPanel.style.display = 'none';
     const presetForm = document.getElementById('creator-preset-composer');
     if (presetForm) presetForm.style.display = 'none';
+    const vst3Locked = document.getElementById('vst3-locked-view');
+    const vst3Unlocked = document.getElementById('vst3-unlocked-view');
+    if (vst3Locked) vst3Locked.style.display = 'flex';
+    if (vst3Unlocked) vst3Unlocked.style.display = 'none';
     updateDevDownloadCounterVisibility();
     if (fbUserHint) fbUserHint.innerText = t('fb_hint_guest');
     return;
@@ -1547,7 +1601,13 @@ function updateAccountUI() {
   roleBadgeEl.innerText = roleLabel;
   roleBadgeEl.className = `role-tag role-${role}`;
 
-  roleCodeBtn.style.display = (role === 'tester' || role === 'creator' || role === 'entwickler') ? 'none' : 'inline-block';
+  const isTesterOrHigher = (role === 'tester' || role === 'creator' || role === 'entwickler');
+  if (roleCodeBtn) roleCodeBtn.style.display = isTesterOrHigher ? 'none' : 'inline-block';
+  const isVst3Unlocked = (role === 'entwickler') || Boolean(currentUser.plugin_unlocked);
+  const vst3Locked = document.getElementById('vst3-locked-view');
+  const vst3Unlocked = document.getElementById('vst3-unlocked-view');
+  if (vst3Locked) vst3Locked.style.display = isVst3Unlocked ? 'none' : 'flex';
+  if (vst3Unlocked) vst3Unlocked.style.display = isVst3Unlocked ? 'flex' : 'none';
   loginBtn.style.display = 'none';
   logoutBtn.style.display = 'inline-block';
   if (fbUserHint) fbUserHint.innerText = t('fb_hint_user', { user: currentUser.username, role: roleLabel });
@@ -1595,12 +1655,24 @@ setInterval(updateAccountUI, 1000);
 /* =========================================================================
    6. STUDIO LIVE-CHAT & ENTWICKLER-MODERATION
    ========================================================================= */
+function updateChatUnreadDot() {
+  const dot = document.getElementById('chat-unread-dot');
+  const btn = document.getElementById('chat-dock-btn');
+  if (dot) dot.hidden = !hasUnreadChat;
+  if (btn) btn.classList.toggle('has-unread', hasUnreadChat);
+}
+
 function toggleChatDrawer(forceState = null) {
   const drawer = document.getElementById('chat-drawer');
   if (!drawer) return;
   const shouldOpen = forceState === null ? !drawer.classList.contains('open') : Boolean(forceState);
   drawer.classList.toggle('open', shouldOpen);
   document.body.classList.toggle('chat-open', shouldOpen);
+
+  if (shouldOpen) {
+    hasUnreadChat = false;
+    updateChatUnreadDot();
+  }
 
   if (shouldOpen && currentUser) {
     loadChatMessages(true);
@@ -1680,6 +1752,9 @@ function updateChatMuteNotice() {
 
 async function loadChatMessages(scrollToEnd = false) {
   if (!currentUser) {
+    lastKnownChatMsgId = null;
+    hasUnreadChat = false;
+    updateChatUnreadDot();
     renderChatUI();
     return;
   }
@@ -1698,6 +1773,23 @@ async function loadChatMessages(scrollToEnd = false) {
     const listEl = document.getElementById('chat-messages');
     const wasNearBottom = listEl ? (listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 60) : true;
     chatMessages = Array.isArray(rows) ? rows.reverse() : [];
+
+    const latestMsg = chatMessages.length ? chatMessages[chatMessages.length - 1] : null;
+    const latestId = latestMsg && latestMsg.id !== undefined ? String(latestMsg.id) : null;
+    if (latestId) {
+      const drawer = document.getElementById('chat-drawer');
+      const isDrawerOpen = Boolean(drawer && drawer.classList.contains('open'));
+      if (lastKnownChatMsgId === null) {
+        lastKnownChatMsgId = latestId;
+      } else if (latestId !== lastKnownChatMsgId) {
+        lastKnownChatMsgId = latestId;
+        if (!isDrawerOpen && latestMsg.username !== currentUser.username) {
+          hasUnreadChat = true;
+          updateChatUnreadDot();
+        }
+      }
+    }
+
     renderChatUI();
     if (listEl && (scrollToEnd || wasNearBottom)) {
       listEl.scrollTop = listEl.scrollHeight;
@@ -2040,6 +2132,46 @@ async function assignUserRole(targetUsername, newRole) {
   }
 }
 
+async function savePluginUpdateInfo() {
+  if (!canEditUserRoles(currentUser)) return;
+  const verEl = document.getElementById('admin-vst3-version');
+  const urlEl = document.getElementById('admin-vst3-url');
+  const ver = (verEl ? verEl.value : '0.1').trim() || '0.1';
+  let dlUrl = (urlEl ? urlEl.value : '').trim();
+  if (!dlUrl && window.location && /^https?:\/\//i.test(window.location.href)) {
+    dlUrl = window.location.origin + window.location.pathname;
+  }
+  try {
+    const res = await sbRpc('set_plugin_update_info', {
+      p_latest_version: ver,
+      p_download_url: dlUrl
+    });
+    if (verEl && res?.latest_version) verEl.value = res.latest_version;
+    if (urlEl && res?.download_url) urlEl.value = res.download_url;
+    setStatus(`VST3 UPDATE INFO -> v${ver}`);
+  } catch (e) {
+    alert(translateServerError(e.message));
+  }
+}
+
+async function toggleUserPluginAccess(targetUsername, nextUnlocked) {
+  if (!canEditUserRoles(currentUser)) return;
+  try {
+    const updated = await sbRpc('set_user_plugin_access', {
+      p_target_username: targetUsername,
+      p_unlocked: Boolean(nextUnlocked)
+    });
+    if (currentUser && currentUser.username === targetUsername && updated) {
+      currentUser = updated;
+      updateAccountUI();
+    }
+    setStatus(`VST3 ${String(targetUsername).toUpperCase()} -> ${nextUnlocked ? 'FREIGESCHALTET' : 'GESPERRT'}`);
+    await loadAdminData();
+  } catch (e) {
+    alert(translateServerError(e.message));
+  }
+}
+
 function getUserModStatusLabel(u) {
   if (u.is_banned) return { text: t('admin_status_banned'), cls: 'mod-tag danger' };
   const kickedMs = u.kicked_until ? new Date(u.kicked_until).getTime() : 0;
@@ -2059,11 +2191,25 @@ async function loadAdminData() {
   if (!token || !tbodyUsers || !tbodyFb) return;
 
   try {
-    const resU = await fetch(`${SUPABASE_URL}/rest/v1/studio_profiles?select=username,role,credits_used,last_login,muted_until,is_muted_perm,kicked_until,is_banned&order=last_login.desc`, {
+    const resU = await fetch(`${SUPABASE_URL}/rest/v1/studio_profiles?select=username,role,credits_used,last_login,muted_until,is_muted_perm,kicked_until,is_banned,plugin_unlocked&order=last_login.desc`, {
       headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${token}` }
     });
     if (!resU.ok) throw new Error(`HTTP ${resU.status}`);
     const users = await resU.json();
+
+    try {
+      const updInfo = await sbRpc('get_plugin_update_info');
+      const verEl = document.getElementById('admin-vst3-version');
+      const urlEl = document.getElementById('admin-vst3-url');
+      if (verEl && updInfo?.latest_version) verEl.value = updInfo.latest_version;
+      if (urlEl) {
+        const storedUrl = updInfo?.download_url || '';
+        const livePage = (window.location && /^https?:\/\//i.test(window.location.href))
+          ? (window.location.origin + window.location.pathname)
+          : '';
+        urlEl.value = (storedUrl.includes('discord.gg') && livePage) ? livePage : (storedUrl || livePage);
+      }
+    } catch (e) {}
 
     const totalEl = document.getElementById('admin-stat-total');
     const dayEl = document.getElementById('admin-stat-24h');
@@ -2130,6 +2276,19 @@ async function loadAdminData() {
         saveBtn.addEventListener('click', () => assignUserRole(u.username, select.value));
 
         wrap.append(select, saveBtn);
+
+        if (r !== 'entwickler') {
+          const isUnlocked = Boolean(u.plugin_unlocked);
+          const vstBtn = document.createElement('button');
+          vstBtn.type = 'button';
+          vstBtn.className = isUnlocked ? 'btn btn-cyan' : 'btn btn-ghost';
+          vstBtn.style.cssText = 'padding:4px 9px; font-size:0.74rem; flex:0 0 auto;';
+          vstBtn.textContent = isUnlocked ? 'VST3: FREI' : 'VST3: SPERRE';
+          vstBtn.title = isUnlocked ? 'VST3-Plugin für diesen User sperren' : 'VST3-Plugin für diesen User freischalten';
+          vstBtn.addEventListener('click', () => toggleUserPluginAccess(u.username, !isUnlocked));
+          wrap.appendChild(vstBtn);
+        }
+
         tdControl.appendChild(wrap);
       } else {
         tdControl.textContent = '-';
