@@ -4,11 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta name="google-site-verification" content="gqB4ugMxu7o7uid6ygCex50rB_SiI98Oz84_rVanBMw" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'self' https://zrdturntjcdvazyrrskk.supabase.co; media-src 'self' blob: data:; img-src 'self' data:;">
   <meta name="description" content="SVENTEKK Lab: Kostenloser Hardtekk &amp; Uptempo Kick-Generator, Drop-Builder, BPM &amp; Tonart (Key/Camelot) Finder online direkt im Browser.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://anonymos6372.github.io/sventekk-lab/">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'self' https://zrdturntjcdvazyrrskk.supabase.co; media-src 'self' blob: data:; img-src 'self' data:;">
-  <title>SVENTEKK // Hardtekk &amp; Uptempo Sample Studio</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SVENTEKK Lab">
+  <meta property="og:url" content="https://anonymos6372.github.io/sventekk-lab/">
+  <meta property="og:title" content="SVENTEKK Lab – Hardtekk &amp; Uptempo Sample Studio + BPM &amp; Key Finder">
+  <meta property="og:description" content="Kostenloser Hardtekk &amp; Uptempo Kick-Generator, Drop-Builder, Melodie-MIDI-Export &amp; BPM/Tonart-Finder direkt im Browser.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="SVENTEKK Lab – Hardtekk &amp; Uptempo Sample Studio + BPM &amp; Key Finder">
+  <meta name="twitter:description" content="Kostenloser Hardtekk &amp; Uptempo Kick-Generator, Drop-Builder, Melodie-MIDI-Export &amp; BPM/Tonart-Finder direkt im Browser.">
+  <title>SVENTEKK // Hardtekk &amp; Uptempo Sample Studio + BPM &amp; Key Finder</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -224,7 +232,7 @@
         <div>
           <div class="pill-badge">
             <span class="live-dot"></span> SVENTEKK AUDIO LAB
-            <span class="version-tag" id="header-version-badge">VERSION 0.6</span>
+            <span class="version-tag" id="header-version-badge">VERSION 0.7</span>
             <span class="version-tag" style="color: var(--cyan);" data-i18n="hero_beginner_tag">FÜR ANFÄNGER</span>
           </div>
           <h1 data-i18n-html="hero_title_html">Hardtekk &amp; <span class="accent">Uptempo</span> Sample Studio</h1>
@@ -260,26 +268,26 @@
         </div>
       </header>
 
-      <!-- NEU IN VERSION 0.6 -->
+      <!-- NEU IN VERSION 0.7 -->
       <details class="changelog-bar">
         <summary class="changelog-head fold-summary">
           <div class="changelog-title">
-            <span class="chip">UPDATE V 0.6</span>
-            <h2 data-i18n="cl_title">Neu in Version 0.6</h2>
+            <span class="chip">UPDATE V 0.7</span>
+            <h2 data-i18n="cl_title">Neu in Version 0.7</h2>
           </div>
         </summary>
         <div class="changelog-grid">
           <div class="changelog-item purple">
-            <div class="changelog-item-title" data-i18n="cl_1_title">FL Studio VST3-Plugin (Tester)</div>
-            <p data-i18n-html="cl_1_html">Neuer <strong>SVENTEKK Kick Builder Pro</strong> für FL Studio (Account-Login, Update-Checker, <strong>?-Hilfe</strong> an jedem Regler, 10 Punch/Tail-Styles, 2&times;-Drive, Drag &amp; Drop &amp; WAV-Export).</p>
+            <div class="changelog-item-title" data-i18n="cl_1_title">Drop &amp; Buildup Generator (4× Stems)</div>
+            <p data-i18n-html="cl_1_html">Komplette Übergänge mit <strong>SuperSaw-Riser, Snare-Roll, Fake-Drop &amp; Impact</strong> als Mix oder 4 taktgenaue Einzel-Stems (.WAV).</p>
           </div>
           <div class="changelog-item orange">
-            <div class="changelog-item-title" data-i18n="cl_2_title">Sequenzer-Timing &amp; Master-Volume</div>
-            <p data-i18n-html="cl_2_html">Neuer <strong>Lookahead-Scheduler</strong> für exaktes Timing ohne Versatz, plus <strong>Master Lautstärke</strong> direkt im Sequenzer.</p>
+            <div class="changelog-item-title" data-i18n="cl_2_title">BPM &amp; Tonart (Key) Finder</div>
+            <p data-i18n-html="cl_2_html">100% lokale Sofort-Analyse für eigene .WAV/.MP3 (<strong>BPM, Key/Camelot &amp; Sub-Hz</strong>) + 1-Klick-Abstimmung fürs Lab.</p>
           </div>
           <div class="changelog-item cyan">
-            <div class="changelog-item-title" data-i18n="cl_3_title">Snare, Hardtekk Lab &amp; Chat-Punkt</div>
-            <p data-i18n-html="cl_3_html"><strong>Snare-Modul</strong> auf 6 Styles + Snap/Noise/Cutoff erweitert, <strong>Hardtekk Lab Cutoff</strong> &amp; Live-Benachrichtigungspunkt am Chat.</p>
+            <div class="changelog-item-title" data-i18n="cl_3_title">Melodie-Pro, Kick-Link &amp; Korg-Guide</div>
+            <p data-i18n-html="cl_3_html"><strong>8-Step Noten-Editor, eigene Melodie-BPM, Hoover/Dark Bell &amp; .MID-Export</strong>, teilbare Kick-Links sowie Setup-Anleitung in Korg Live.</p>
           </div>
         </div>
       </details>
@@ -438,6 +446,9 @@
           <div class="actions">
             <button type="button" class="btn btn-cyan" onclick="playHardtekkKick()" data-i18n="btn_listen">Anhören</button>
             <button type="button" class="btn btn-ghost" onclick="downloadHardtekkKick()" data-i18n="btn_wav">.WAV Export</button>
+            <button type="button" class="btn btn-orange" 
+            onclick="shareHardtekkKick()">🔗 Kick teilen</button>
+                     
           </div>
         </div>
 
@@ -786,6 +797,8 @@
               <button type="button" class="style-btn mel-style" data-melmode="acid303" onclick="setMelodySynth('acid303')">Acid 303</button>
               <button type="button" class="style-btn mel-style" data-melmode="screech" onclick="setMelodySynth('screech')">Screech</button>
               <button type="button" class="style-btn mel-style" data-melmode="pluck" onclick="setMelodySynth('pluck')">Pluck</button>
+              <button type="button" class="style-btn mel-style" data-melmode="hoover" onclick="setMelodySynth('hoover')">Hoover</button>
+              <button type="button" class="style-btn mel-style" data-melmode="bell" onclick="setMelodySynth('bell')">Dark Bell</button>
             </div>
 
             <div class="select-row">
@@ -813,9 +826,29 @@
                   <option value="major">C Major (Euphoric)</option>
                 </select>
               </div>
+              <div class="select-group">
+                <span data-i18n="m5_octave">OKTAVE</span>
+                <select id="melody_octave" onchange="buildMelodyNotes()">
+                  <option value="0.5">-1 (Tief)</option>
+                  <option value="1" selected>0 (Normal)</option>
+                  <option value="2">+1 (Hoch)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field" style="margin-bottom: 10px;">
+              <label data-i18n="m5_grid_label">EIGENE NOTEN (KLICK = TON ÄNDERN)</label>
+              <div id="melody-note-grid" class="melody-note-grid"></div>
             </div>
 
             <div class="sliders">
+              <div class="slider-item">
+                <label>
+                  <span data-i18n="m5_bpm">Melodie-Tempo (BPM)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-mel-bpm" min="100" max="250" step="1" value="180"> BPM</span>
+                </label>
+                <input type="range" id="mel_bpm" min="100" max="250" step="1" value="180">
+              </div>
               <div class="slider-item">
                 <label>
                   <span><span data-i18n="m5_bars">Melodie-Länge</span> (<span id="melody-duration-info">~5.3 s</span>)</span>
@@ -843,85 +876,136 @@
             <button type="button" id="btn-melody-play" class="btn btn-purple" onclick="toggleMelodyPreview()" data-i18n="m5_play">▶ Komplette Melodie anhören</button>
             <button type="button" class="btn btn-ghost" onclick="randomizeMelody()" data-i18n="m5_random">🎲 Neue Melodie</button>
             <button type="button" class="btn btn-ghost" onclick="downloadMelody()" data-i18n="m5_dl">⬇ Melodie .WAV</button>
+            <button type="button" class="btn btn-cyan" onclick="downloadMelodyMidi()" data-i18n="m5_midi">⬇ MIDI (.MID)</button>
           </div>
         </div>
 
-        <!-- Modul 6: Producer Name & Voice-Tag Studio -->
-        <div class="synth-card orange-theme" data-help-mod="mod_tag">
+        <!-- Modul 7: Drop & Buildup Generator -->
+        <div class="synth-card cyan-theme" data-help-mod="mod_drop">
           <div>
             <div class="card-top">
-              <h3 data-i18n="tag_title">Producer Name &amp; Voice-Tag</h3>
-              <span class="chip orange" data-i18n="tag_badge">VOICE + FX</span>
+              <h3 data-i18n="drop_title">Drop &amp; Buildup Generator</h3>
+              <span class="chip" id="drop-mode-badge">HARDTEKK</span>
             </div>
-            <p class="card-sub" data-i18n="tag_sub">Generiere deinen Producer-Namen, lass ihn direkt sprechen oder nimm ihn mit Rave-FX als Korg-.WAV auf.</p>
+            <p class="card-sub" data-i18n="drop_sub">Komplette Buildups mit Riser, Snare-Roll, Fake-Drop &amp; hartem Drop als Mix oder 4 Einzel-Stems (.WAV).</p>
 
-            <div class="form-field">
-              <label data-i18n="tag_label_name">PRODUCER NAME</label>
-              <div style="display: flex; gap: 6px;">
-                <input type="text" id="tag-name-input" maxlength="28" value="Sventekk" placeholder="z.B. Sventekk" data-i18n-placeholder="tag_ph_name" oninput="syncProducerTagText()">
-                <button type="button" class="btn btn-ghost" style="flex: 0 0 auto; padding: 6px 10px; font-size: 0.78rem;" onclick="generateProducerName()" data-i18n="tag_btn_gen">🎲 Name</button>
-              </div>
+            <div class="style-row" id="drop-style-row">
+              <button type="button" class="style-btn drop-style active" data-dropmode="hardtekk" onclick="setDropMode('hardtekk')">HARDTEKK</button>
+              <button type="button" class="style-btn drop-style" data-dropmode="uptempo" onclick="setDropMode('uptempo')">UPTEMPO</button>
+              <button type="button" class="style-btn drop-style" data-dropmode="fakedrop" onclick="setDropMode('fakedrop')">FAKE-DROP</button>
+              <button type="button" class="style-btn drop-style" data-dropmode="industrial" onclick="setDropMode('industrial')">INDUSTRIAL</button>
             </div>
 
             <div class="select-row">
               <div class="select-group">
-                <span data-i18n="tag_label_phrase">TAG-SPRUCH</span>
-                <select id="tag-phrase" onchange="syncProducerTagText()">
-                  <option value="achtung_de">Achtung, das ist [NAME]!</option>
-                  <option value="du_hoerst_de">Du hörst [NAME] im Mix!</option>
-                  <option value="willkommen_de">Willkommen bei [NAME] Audio!</option>
-                  <option value="this_is">This is [NAME]!</option>
-                  <option value="in_the_mix">[NAME] in the mix!</option>
-                  <option value="welcome">Welcome to [NAME] Hardtekk!</option>
-                  <option value="only">Nur Name / Eigener Text</option>
+                <span data-i18n="drop_label_bars">BUILDUP LÄNGE</span>
+                <select id="drop-bars">
+                  <option value="2" data-i18n="drop_bars_2">2 Takte (Kurz)</option>
+                  <option value="4" selected data-i18n="drop_bars_4">4 Takte (Standard)</option>
+                  <option value="8" data-i18n="drop_bars_8">8 Takte (Lang)</option>
                 </select>
               </div>
               <div class="select-group">
-                <span data-i18n="tag_label_voice">HD STIMME</span>
-                <select id="tag-voice-select">
-                  <option value="0">Lade HD-Stimmen...</option>
+                <span data-i18n="drop_label_fake">FAKE-DROP ART</span>
+                <select id="drop-fake-type">
+                  <option value="none" data-i18n="drop_fake_none">Kein Fake-Drop</option>
+                  <option value="silence" data-i18n="drop_fake_silence">Silence-Cut</option>
+                  <option value="tease" selected data-i18n="drop_fake_tease">1-Kick Tease + Cut</option>
                 </select>
               </div>
-            </div>
-
-            <div class="form-field">
-              <label data-i18n="tag_label_text">KOMPLETTER SPRECH-TEXT</label>
-              <input type="text" id="tag-full-text" maxlength="160" value="Achtung, das ist Sventekk!" placeholder="Kompletter Satz für die Stimme..." data-i18n-placeholder="tag_ph_text">
             </div>
 
             <div class="sliders">
               <div class="slider-item">
                 <label>
-                  <span data-i18n="tag_pitch">Stimme-Pitch (Tiefe)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-tag-pitch" min="0.5" max="1.6" step="0.05" value="1.0"></span>
+                  <span data-i18n="drop_bpm">Drop Tempo (BPM)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-drop-bpm" min="130" max="230" step="1" value="185"> <span class="unit">BPM</span></span>
                 </label>
-                <input type="range" id="tag_pitch" min="0.5" max="1.6" step="0.05" value="1.0">
+                <input type="range" id="drop_bpm" min="130" max="230" step="1" value="185">
               </div>
               <div class="slider-item">
                 <label>
-                  <span data-i18n="tag_speed">Sprech-Tempo</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-tag-speed" min="0.6" max="1.5" step="0.05" value="1.0"></span>
+                  <span data-i18n="drop_riser">Riser-Druck</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-drop-riser" min="0" max="1.5" step="0.05" value="0.95"></span>
                 </label>
-                <input type="range" id="tag_speed" min="0.6" max="1.5" step="0.05" value="1.0">
+                <input type="range" id="drop_riser" min="0" max="1.5" step="0.05" value="0.95">
               </div>
               <div class="slider-item">
                 <label>
-                  <span data-i18n="tag_drive">FX-Drive (Aufnahme)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-tag-drive" min="1" max="22" step="1" value="6"></span>
+                  <span data-i18n="drop_roll">Snare-Roll Härte</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-drop-roll" min="0" max="1.5" step="0.05" value="1.0"></span>
                 </label>
-                <input type="range" id="tag_drive" min="1" max="22" step="1" value="6">
+                <input type="range" id="drop_roll" min="0" max="1.5" step="0.05" value="1.0">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span data-i18n="drop_gap">Fake-Drop Stille</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-drop-gap" min="0" max="2.0" step="0.25" value="1.0"> <span class="unit">B</span></span>
+                </label>
+                <input type="range" id="drop_gap" min="0" max="2.0" step="0.25" value="1.0">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span data-i18n="drop_impact">Drop-Impact &amp; Boom</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-drop-impact" min="0" max="1.5" step="0.05" value="1.0"></span>
+                </label>
+                <input type="range" id="drop_impact" min="0" max="1.5" step="0.05" value="1.0">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span data-i18n="drop_drive">Master-Drive</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-drop-drive" min="1" max="20" step="1" value="6"></span>
+                </label>
+                <input type="range" id="drop_drive" min="1" max="20" step="1" value="6">
               </div>
             </div>
-            <div id="tag-rec-status" class="feedback-status" style="font-size: 0.75rem;"></div>
+            <div id="drop-phase-status" class="feedback-status" style="font-size: 0.78rem; min-height: 18px; color: var(--cyan);"></div>
           </div>
           <div class="actions">
-            <button type="button" class="btn btn-orange" onclick="speakProducerTag()" data-i18n="tag_btn_speak">🔊 Stimme abspielen</button>
-            <button type="button" id="btn-tag-rec" class="btn btn-ghost" onclick="recordVoiceTag()" data-i18n="tag_btn_rec">🎙 3s Aufnehmen</button>
-            <button type="button" id="btn-tag-play-rec" class="btn btn-cyan" onclick="playRecordedTag()" disabled data-i18n="tag_btn_play_rec">▶ Aufnahme + FX</button>
-            <button type="button" id="btn-tag-dl" class="btn btn-ghost" onclick="downloadVoiceTag()" disabled data-i18n="tag_btn_dl">⬇ TAG .WAV</button>
+            <button type="button" id="btn-drop-play" class="btn btn-cyan" onclick="toggleDropPreview()" data-i18n="drop_btn_play">▶ Drop anhören</button>
+            <button type="button" class="btn btn-ghost" onclick="downloadDropMix()" data-i18n="drop_btn_mix">⬇ MIX .WAV</button>
+            <button type="button" class="btn btn-orange" onclick="downloadDropStems()" data-i18n="drop_btn_stems">⬇ 4× STEMS .WAV</button>
           </div>
-          <div class="module-wip-note" data-i18n="tag_wip_notice">
-            ⚠️ Keine fertige Version – dieses Modul befindet sich noch in Entwicklung.
+        </div>
+
+        <!-- Modul 8: BPM, Tonart & Kick-Key Finder -->
+        <div class="synth-card orange-theme" data-help-mod="mod_analyzer" id="sec-keyfinder">
+          <div>
+            <div class="card-top">
+              <h3 data-i18n="kf_title">BPM &amp; Tonart (Key) Finder</h3>
+              <span class="chip orange" data-i18n="kf_badge">100% LOKAL · GRATIS</span>
+            </div>
+            <p class="card-sub" data-i18n="kf_sub">Zieh eine .WAV oder .MP3 rein (Track, Acapella oder Kick) – erkennt sofort BPM, Tonart (Camelot) &amp; Sub-Bass-Hz ohne Upload.</p>
+
+            <div id="analyzer-dropzone" class="analyzer-dropzone" onclick="openAnalyzerFilePicker()">
+              <input type="file" id="analyzer-file-input" accept="audio/*" style="display:none" onchange="handleAnalyzerFileInput(event)">
+              <div class="analyzer-dz-title" id="analyzer-file-label" data-i18n="kf_drop_hint">📂 .WAV / .MP3 hier reinziehen oder klicken</div>
+              <div class="analyzer-dz-sub" id="analyzer-status-text" data-i18n="kf_drop_sub">Kein Server-Upload · Sofort-Analyse im Browser</div>
+            </div>
+
+            <div class="analyzer-metrics">
+              <div class="analyzer-stat">
+                <span class="analyzer-stat-label" data-i18n="kf_stat_bpm">TEMPO (BPM)</span>
+                <strong class="analyzer-stat-val cyan" id="kf-out-bpm">--</strong>
+                <small id="kf-out-bpm-alt">&nbsp;</small>
+              </div>
+              <div class="analyzer-stat">
+                <span class="analyzer-stat-label" data-i18n="kf_stat_key">TONART (KEY)</span>
+                <strong class="analyzer-stat-val orange" id="kf-out-key">--</strong>
+                <small id="kf-out-camelot">Camelot: --</small>
+              </div>
+              <div class="analyzer-stat">
+                <span class="analyzer-stat-label" data-i18n="kf_stat_sub">SUB-KICK FREQUENZ</span>
+                <strong class="analyzer-stat-val purple" id="kf-out-sub">--</strong>
+                <small id="kf-out-sub-note">Note: --</small>
+              </div>
+            </div>
+
+            <div class="analyzer-meta-row" id="kf-extra-info" style="font-size: 0.76rem; color: var(--text-dim); min-height: 18px;"></div>
+          </div>
+          <div class="actions">
+            <button type="button" id="btn-kf-play" class="btn btn-ghost" onclick="toggleAnalyzerPreview()" disabled data-i18n="kf_btn_play">▶ Anhören</button>
+            <button type="button" id="btn-kf-apply" class="btn btn-orange" onclick="applyDetectedKeyToLab()" disabled data-i18n="kf_btn_apply">⚡ Kick &amp; BPM ins Lab laden</button>
           </div>
         </div>
       </div>
@@ -1039,7 +1123,7 @@
       <!-- 05: FEEDBACK & FIX-NOTIZBLOCK -->
       <div class="section-head">
         <h2 class="section-title" id="sec-feedback"><span class="section-num">05</span> <span data-i18n="sec_06">Feedback &amp; Offene Fixes</span></h2>
-        <span class="chip" id="feedback-version-chip">V 0.6</span>
+        <span class="chip" id="feedback-version-chip">V 0.7</span>
       </div>
 
       <div class="modules-grid">
@@ -1129,25 +1213,29 @@
             <button type="button" class="btn btn-cyan" style="padding: 6px 12px; font-size: 0.78rem; flex: 0 0 auto;" onclick="savePluginUpdateInfo()">Update-Info speichern</button>
           </div>
 
-          <h3 style="font-size: 0.98rem; margin-bottom: 6px;" data-i18n-html="admin_users_title_html">Registrierte Accounts, Ränge &amp; Moderation (<code>studio_profiles</code>)</h3>
-          <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 10px;" data-i18n-html="admin_users_sub_html">
-            Als <strong>Entwickler</strong> kannst du Ränge (<code>free</code>, <code>tester</code>, <code>creator</code>, <code>entwickler</code>) vergeben sowie Nutzer stummen, kicken oder bannen.
-          </p>
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th data-i18n="admin_col_user">Benutzername</th>
-                <th data-i18n="admin_col_role">Rang</th>
-                <th data-i18n="admin_col_change">Rang ändern</th>
-                <th data-i18n="admin_col_mod">Moderation</th>
-                <th data-i18n="admin_col_exports">Exports</th>
-                <th data-i18n="admin_col_login">Letzter Login</th>
-              </tr>
-            </thead>
-            <tbody id="admin-users-tbody">
-              <tr><td colspan="6">Lade Daten...</td></tr>
-            </tbody>
-          </table>
+          <details class="fold-panel" id="admin-users-fold" style="margin-top: 6px;">
+            <summary class="fold-summary" style="cursor: pointer; font-weight: 700; font-size: 0.96rem;" data-i18n-html="admin_users_title_html">Registrierte Accounts, Ränge &amp; Moderation (<code>studio_profiles</code>)</summary>
+            <div style="overflow-x: auto; margin-top: 10px;">
+              <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 10px;" data-i18n-html="admin_users_sub_html">
+                Als <strong>Entwickler</strong> kannst du Ränge (<code>free</code>, <code>tester</code>, <code>creator</code>, <code>entwickler</code>) vergeben sowie Nutzer stummen, kicken oder bannen.
+              </p>
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="admin_col_user">Benutzername</th>
+                    <th data-i18n="admin_col_role">Rang</th>
+                    <th data-i18n="admin_col_change">Rang ändern</th>
+                    <th data-i18n="admin_col_mod">Moderation</th>
+                    <th data-i18n="admin_col_exports">Exports</th>
+                    <th data-i18n="admin_col_login">Letzter Login</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-tbody">
+                  <tr><td colspan="6">Lade Daten...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
         </div>
 
         <div class="panel-box" style="overflow-x: auto;">
@@ -1170,7 +1258,7 @@
       </div>
 
       <footer>
-        SVENTEKK Audio Lab &middot; <strong id="footer-version-text">Version 0.6</strong> &middot; <span data-i18n="footer_suffix">Modular Web Audio Synthesizer (Keine KI-Songs)</span>
+        SVENTEKK Audio Lab &middot; <strong id="footer-version-text">Version 0.7</strong> &middot; <span data-i18n="footer_suffix">Modular Web Audio Synthesizer (Keine KI-Songs)</span>
       </footer>
 
     </div>
@@ -1180,8 +1268,7 @@
   <div class="studio-watermark" aria-hidden="true">SVENTEKK</div>
 
   <!-- SKRIPTE IN KLARER REIHENFOLGE -->
-  <script src="cloud.js"></script>
-  <script src="audio.js"></script>
+  <script src="cloud.js?v=0.75"></script>
+  <script src="audio.js?v=0.75"></script>
 </body>
 </html>
-

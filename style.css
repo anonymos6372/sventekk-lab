@@ -1890,3 +1890,103 @@ footer {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
+
+.melody-note-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+.mel-note-btn {
+  appearance: none;
+  border: 1px solid rgba(184, 77, 255, 0.35);
+  background: rgba(184, 77, 255, 0.1);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 7px 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.mel-note-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--purple);
+}
+.mel-note-btn.is-rest {
+  opacity: 0.45;
+  border-style: dashed;
+}
+.mel-note-btn.is-playing {
+  background: rgba(0, 240, 255, 0.25);
+  border-color: var(--cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+}
+@media (max-width: 560px) {
+  .melody-note-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.analyzer-dropzone {
+  border: 1.5px dashed rgba(255, 107, 0, 0.45);
+  background: rgba(255, 107, 0, 0.06);
+  border-radius: 10px;
+  padding: 16px 12px;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+.analyzer-dropzone:hover,
+.analyzer-dropzone.drag-over {
+  border-color: var(--cyan);
+  background: rgba(0, 240, 255, 0.09);
+  transform: translateY(-1px);
+}
+.analyzer-dz-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+.analyzer-dz-sub {
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+.analyzer-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.analyzer-stat {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  padding: 10px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.analyzer-stat-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: var(--text-dim);
+}
+.analyzer-stat-val {
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.analyzer-stat-val.cyan { color: var(--cyan); }
+.analyzer-stat-val.orange { color: #ff8c42; }
+.analyzer-stat-val.purple { color: #c77dff; }
+.analyzer-stat small {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+@media (max-width: 560px) {
+  .analyzer-metrics { grid-template-columns: 1fr; }
+}

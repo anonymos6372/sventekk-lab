@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SVENTEKK Korg Electribe 2 Live Studio: Echtzeit Web-MIDI Visuals, BPM-Sync, Strobe-Laser &amp; Audio-Reaktion direkt im Browser." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://anonymos6372.github.io/sventekk-lab/korg-live.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SVENTEKK Lab" />
+  <meta property="og:url" content="https://anonymos6372.github.io/sventekk-lab/korg-live.html" />
+  <meta property="og:title" content="SVENTEKK // KORG ELECTRIBE 2 LIVE Studio" />
+  <meta property="og:description" content="Live Web-MIDI Visuals &amp; Show-FX für deine Korg Electribe 2 direkt im Browser." />
   <title>SVENTEKK // KORG ELECTRIBE 2 LIVE</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@400;600;800&family=Black+Ops+One&family=Audiowide&display=swap');
@@ -547,6 +555,78 @@
       cursor: pointer;
       flex: 0 0 auto;
     }
+
+    .setup-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(4, 6, 12, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .setup-modal-backdrop.open { display: flex; }
+
+    .setup-modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0c101b;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 14px;
+      padding: 20px 22px;
+      color: var(--text);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .setup-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .setup-modal-head h2 {
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      color: #00f0ff;
+    }
+
+    .setup-step-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .setup-step-box h3 {
+      font-size: 0.9rem;
+      color: #ff9a3c;
+      margin-bottom: 6px;
+    }
+
+    .setup-step-box ul {
+      padding-left: 18px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #d6deef;
+    }
+
+    .setup-step-box li + li { margin-top: 4px; }
+    .setup-step-box code {
+      background: rgba(0, 240, 255, 0.12);
+      color: #8df7ff;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
   </style>
 </head>
 <body>
@@ -563,6 +643,42 @@
       <div id="pad-callout">PAD 01 · LINES + SHAKE</div>
     </div>
     <div id="korg-watermark" aria-hidden="true">SVENTEKK</div>
+
+  <div id="setup-guide-modal" class="setup-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="setup-guide-title">
+    <div class="setup-modal">
+      <div class="setup-modal-head">
+        <h2 id="setup-guide-title">📖 KORG ELECTRIBE 2 // SETUP-ANLEITUNG</h2>
+        <button type="button" id="btn-close-setup-guide" class="korg-help-close" style="padding: 4px 10px; font-size: 0.9rem;">✕ Schließen</button>
+      </div>
+
+      <div class="setup-step-box">
+        <h3>1. Was musst du anschließen?</h3>
+        <ul>
+          <li><strong>Für Pads, Licht &amp; BPM (Pflicht):</strong> Verbinde deine <strong>Korg Electribe 2</strong> per <strong>USB-Kabel</strong> direkt mit deinem PC/Laptop. <em>(Unter Windows ggf. einmal den offiziellen „KORG USB-MIDI Driver“ installieren.)</em></li>
+          <li><strong>Für Audio-Wellen (Optional):</strong> Über USB überträgt die Electribe 2 <strong>keinen Ton</strong>, sondern nur MIDI. Wenn die Wellen auch zum Sound reagieren sollen, verbinde <code>OUTPUT L/MONO, R</code> (oder <code>🎧</code>) per Kabel mit deinem Audio-Interface / PC <code>Line-In</code> und aktiviere unten im Tab <code>AUDIO &amp; SYSTEM</code> den Button <code>AUDIO IN</code>.</li>
+        </ul>
+      </div>
+
+      <div class="setup-step-box">
+        <h3>2. Was muss auf der Korg Electribe 2 eingestellt sein?</h3>
+        <ul>
+          <li>Drücke an der Korg auf <strong><code>MENU</code></strong> → dreh das Rad zu <strong><code>GLOBAL PARAMETER</code></strong> → drücke drauf.</li>
+          <li><strong><code>CLOCK MODE</code></strong> auf <strong><code>Internal</code></strong> (oder <strong><code>Auto</code></strong>) stellen — damit sendet die Korg deine <strong>BPM</strong> an die Webseite.</li>
+          <li><strong><code>MIDI SEND FILTER</code></strong> auf <strong><code>OFF</code></strong> stellen — ganz wichtig! Wenn dieser Filter auf <code>ON</code> steht, schickt die Korg keine Pad-Schläge über USB raus.</li>
+        </ul>
+      </div>
+
+      <div class="setup-step-box">
+        <h3>3. Auf der Webseite starten</h3>
+        <ul>
+          <li>Öffne diese Seite in <strong>Google Chrome</strong> oder <strong>Microsoft Edge</strong> (andere Browser unterstützen oft kein Web-MIDI).</li>
+          <li>Klick oben links auf <strong><code>KORG CONNECT</code></strong> und bestätige im Browser-Popup mit <strong>„Zulassen“</strong>.</li>
+          <li>Wenn oben <code>MIDI: ELECTRIBE 2</code> grün leuchtet, hau auf ein Pad der Korg — sofort reagieren Visuals, Pad-Anzeige &amp; BPM!</li>
+          <li><em>Tipp:</em> Mit <code>TEST [1-9 / Q-U]</code> oder deiner Tastatur kannst du die Show auch ohne Korg testen, und mit <code>HUD [H]</code> alle Menüs ausblenden.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
   </div>
 
   <!-- 16-Pad Streifen -->
@@ -572,7 +688,7 @@
   <div class="hud hud-top">
     <div class="group">
       <a href="index.html" class="back-btn">← Studio</a>
-      <span class="status-pill" style="color:#c7d2fe; border-color:rgba(168,85,247,0.45);">V 0.6</span>
+      <span class="status-pill" style="color:#c7d2fe; border-color:rgba(168,85,247,0.45);">V 0.7</span>
       <button id="btn-midi" class="primary">KORG CONNECT</button>
       <select id="select-padmap" title="Wie Korg-Pads erkannt werden">
         <option value="auto">PAD-MAP: AUTO</option>
@@ -586,6 +702,7 @@
     </div>
 
     <div class="group">
+      <button id="btn-setup-guide" type="button" style="border-color: rgba(0,240,255,0.45); color: #9ff7ff;">📖 ANLEITUNG</button>
       <button id="btn-test-pad">TEST [1-9 / Q-U]</button>
       <button id="btn-fullscreen">FULLSCREEN</button>
       <button id="btn-hide-hud">HUD [H]</button>
@@ -2211,6 +2328,22 @@
 
     initKorgHelp();
     render();
+
+    (function setupGuideModal() {
+      const modal = document.getElementById('setup-guide-modal');
+      const openBtn = document.getElementById('btn-setup-guide');
+      const closeBtn = document.getElementById('btn-close-setup-guide');
+      if (!modal || !openBtn || !closeBtn) return;
+
+      openBtn.addEventListener('click', () => modal.classList.add('open'));
+      closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') modal.classList.remove('open');
+      });
+    })();
   </script>
 </body>
 </html>

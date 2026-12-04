@@ -42,10 +42,12 @@ const MELODY_SCALES = {
 };
 
 const MELODY_SYNTH_PRESETS = {
-  supersaw: { label: 'SUPERSAW', detune: 22, release: 0.24, cutoff: 3800 },
-  acid303:  { label: 'ACID 303', detune: 10, release: 0.16, cutoff: 2600 },
-  screech:  { label: 'SCREECH',  detune: 28, release: 0.20, cutoff: 4200 },
-  pluck:    { label: 'PLUCK',    detune: 14, release: 0.30, cutoff: 4800 }
+  supersaw: { label: 'SUPERSAW',  detune: 22, release: 0.24, cutoff: 3800 },
+  acid303:  { label: 'ACID 303',  detune: 10, release: 0.16, cutoff: 2600 },
+  screech:  { label: 'SCREECH',   detune: 28, release: 0.20, cutoff: 4200 },
+  pluck:    { label: 'PLUCK',     detune: 14, release: 0.30, cutoff: 4800 },
+  hoover:   { label: 'HOOVER',    detune: 36, release: 0.28, cutoff: 3400 },
+  bell:     { label: 'DARK BELL', detune: 8,  release: 0.42, cutoff: 5200 }
 };
 
 const MELODY_PATTERNS = {
@@ -88,12 +90,6 @@ let masterAnalyser = null;
 let scopeData = null;
 let sharedEchoBus = null;
 let melodyEchoBus = null;
-let recordedTagBuffer = null;
-let isRecordingTag = false;
-let availableVoices = [];
-let activeUtterance = null;
-let speechKeepAliveTimer = null;
-let speechStartTimer = null;
 let isPlaying = false;
 let isMelodyPlaying = false;
 let currentStep = 0;
@@ -303,12 +299,16 @@ function initAllControlBindings() {
   bindSliderAndNumber('snare_drive', 'num-snare-drive');
   bindSliderAndNumber('hat_hits', 'num-hat-hits');
 
+  bindSliderAndNumber('mel_bpm', 'num-mel-bpm', () => updateMelodyDurationUI());
   bindSliderAndNumber('melody_bars', 'num-mel-bars', () => updateMelodyDurationUI());
   bindSliderAndNumber('melody_gate', 'num-mel-gate');
   bindSliderAndNumber('mel_cutoff', 'num-mel-cutoff');
-  bindSliderAndNumber('tag_pitch', 'num-tag-pitch');
-  bindSliderAndNumber('tag_speed', 'num-tag-speed');
-  bindSliderAndNumber('tag_drive', 'num-tag-drive');
+  bindSliderAndNumber('drop_bpm', 'num-drop-bpm');
+  bindSliderAndNumber('drop_riser', 'num-drop-riser');
+  bindSliderAndNumber('drop_roll', 'num-drop-roll');
+  bindSliderAndNumber('drop_gap', 'num-drop-gap');
+  bindSliderAndNumber('drop_impact', 'num-drop-impact');
+  bindSliderAndNumber('drop_drive', 'num-drop-drive');
   LAB_CONTROLS.forEach(([r, n]) => bindSliderAndNumber(r, n, () => markLabCustom()));
 
   bindSliderAndNumber('bpm', 'num-bpm', (val) => {
@@ -419,10 +419,15 @@ function getMelodyPreset() {
   return MELODY_SYNTH_PRESETS[activeMelodySynth] || MELODY_SYNTH_PRESETS.supersaw;
 }
 
+function getMelodyBpm() {
+  const raw = parseFloat(document.getElementById('mel_bpm')?.value || document.getElementById('bpm')?.value || '180');
+  return Math.max(100, Math.min(250, Number.isFinite(raw) ? raw : 180));
+}
+
 function updateMelodyDurationUI() {
   const infoEl = document.getElementById('melody-duration-info');
   if (!infoEl) return;
-  const bpm = parseFloat(document.getElementById('bpm')?.value) || 180;
+  const bpm = getMelodyBpm();
   const bars = getMelodyBars();
   const stepSec = (60 / bpm) / 2;
   const sec = bars * 8 * stepSec;
@@ -456,7 +461,56 @@ function buildMelodyNotes() {
   } else if (MELODY_PATTERNS[patternType]) {
     currentMelodyIndices = [...MELODY_PATTERNS[patternType]];
   }
+  renderMelodyNoteGrid();
   return getActiveMelodyFrequencies();
+}
+
+function freqToNoteName(freq) {
+  if (!freq || freq <= 0) return 'PAUSE';
+  const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+  const oct = Math.floor(midi / 12) - 1;
+  return `${names[((midi % 12) + 12) % 12]}${oct}`;
+}
+
+function renderMelodyNoteGrid(playingStep = -1) {
+  const grid = document.getElementById('melody-note-grid');
+  if (!grid) return;
+  const scaleKey = document.getElementById('melody_scale')?.value || 'phrygian';
+  const octMul = parseFloat(document.getElementById('melody_octave')?.value || '1') || 1;
+  const scale = MELODY_SCALES[scaleKey] || MELODY_SCALES.phrygian;
+
+  grid.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const idx = currentMelodyIndices[i];
+    const isRest = idx < 0;
+    const freq = isRest ? 0 : scale[idx % scale.length] * octMul;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mel-note-btn' + (isRest ? ' is-rest' : '') + (playingStep === i ? ' is-playing' : '');
+    btn.innerText = isRest ? 'PAUSE' : freqToNoteName(freq);
+    btn.title = `Step ${i + 1}`;
+    btn.onclick = () => cycleMelodyNote(i);
+    grid.appendChild(btn);
+  }
+}
+
+function cycleMelodyNote(stepIndex) {
+  let next = currentMelodyIndices[stepIndex] + 1;
+  if (next > 7) next = -1;
+  currentMelodyIndices[stepIndex] = next;
+  renderMelodyNoteGrid();
+
+  // Kurz den neuen Ton vorhören (wenn keine Pause und Audio aktiv)
+  if (next >= 0) {
+    ensureAudioReady().then((ctx) => {
+      const scaleKey = document.getElementById('melody_scale')?.value || 'phrygian';
+      const octMul = parseFloat(document.getElementById('melody_octave')?.value || '1') || 1;
+      const scale = MELODY_SCALES[scaleKey] || MELODY_SCALES.phrygian;
+      const freq = scale[next % scale.length] * octMul;
+      triggerLeadNote(ctx, getMasterOut(), freq, 0.18, ctx.currentTime + 0.01);
+    }).catch(() => {});
+  }
 }
 
 function createRaveEchoBus(ctx, dest, stepSec) {
@@ -465,13 +519,18 @@ function createRaveEchoBus(ctx, dest, stepSec) {
 
 function getActiveMelodyFrequencies() {
   const scaleKey = document.getElementById('melody_scale')?.value || 'phrygian';
+  const octMul = parseFloat(document.getElementById('melody_octave')?.value || '1') || 1;
   const bars = getMelodyBars();
   const scale = MELODY_SCALES[scaleKey] || MELODY_SCALES.phrygian;
 
   const phrase = [];
   for (let b = 0; b < bars; b++) {
     currentMelodyIndices.forEach((idx, pos) => {
-      let freq = scale[idx % scale.length];
+      if (idx < 0) {
+        phrase.push(0);
+        return;
+      }
+      let freq = scale[idx % scale.length] * octMul;
       if (b === bars - 1 && pos >= 6) freq *= 2;
       phrase.push(freq);
     });
@@ -794,6 +853,7 @@ function stopMelodyPreview(silent = false) {
 }
 
 function triggerLeadNote(ctx, dest, freq, dur, startTime, trackIdx = null, previewBucket = null) {
+  if (!freq || freq <= 0) return;
   const preset = getMelodyPreset();
   const synthType = activeMelodySynth;
   const cutoff = parseFloat(document.getElementById('mel_cutoff')?.value || preset.cutoff);
@@ -849,6 +909,31 @@ function triggerLeadNote(ctx, dest, freq, dur, startTime, trackIdx = null, previ
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(Math.min(12000, cutoff * 1.8), t0);
     filter.frequency.exponentialRampToValueAtTime(Math.max(160, cutoff * 0.25), totalEnd);
+  } else if (synthType === 'hoover') {
+    osc1.type = 'sawtooth';
+    osc2.type = 'sawtooth';
+    osc3.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(freq * 0.99, t0);
+    osc1.frequency.exponentialRampToValueAtTime(freq, t0 + 0.06);
+    osc2.frequency.setValueAtTime(freq * 0.5, t0);
+    osc3.frequency.setValueAtTime(freq * 1.01, t0);
+    osc1.detune.setValueAtTime(-detune, t0);
+    osc3.detune.setValueAtTime(detune, t0);
+
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(3.2, t0);
+    filter.frequency.setValueAtTime(cutoff, t0);
+  } else if (synthType === 'bell') {
+    osc1.type = 'sine';
+    osc2.type = 'triangle';
+    osc3.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, t0);
+    osc2.frequency.setValueAtTime(freq * 2.76, t0);
+    osc3.frequency.setValueAtTime(freq * 0.5, t0);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(Math.min(12000, cutoff * 1.6), t0);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(220, cutoff * 0.2), totalEnd);
   } else {
     osc1.type = 'sawtooth';
     osc2.type = 'sawtooth';
@@ -1261,7 +1346,7 @@ function downloadHatRoll() {
 }
 
 function downloadMelody() {
-  const bpm = Math.round(parseFloat(document.getElementById('bpm').value) || 180);
+  const bpm = Math.round(getMelodyBpm());
   const bars = getMelodyBars();
   const stepSec = (60 / bpm) / 2;
   const gate = parseFloat(document.getElementById('melody_gate')?.value || 1.0);
@@ -1273,6 +1358,62 @@ function downloadMelody() {
     const chain = createEchoChain(ctx, dest, stepSec);
     notes.forEach((f, idx) => triggerLeadNote(ctx, chain.input, f, stepSec * gate, idx * stepSec));
   });
+}
+
+function writeVarLen(val) {
+  const bytes = [val & 0x7f];
+  let v = val >> 7;
+  while (v > 0) {
+    bytes.unshift((v & 0x7f) | 0x80);
+    v >>= 7;
+  }
+  return bytes;
+}
+
+function downloadMelodyMidi() {
+  const bpm = Math.round(getMelodyBpm());
+  const bars = getMelodyBars();
+  const gate = parseFloat(document.getElementById('melody_gate')?.value || 1.0);
+  const notes = getActiveMelodyFrequencies();
+  const ppq = 480;
+  const stepTicks = ppq / 2; // 8tel-Note
+  const noteTicks = Math.max(40, Math.round(stepTicks * Math.min(0.95, gate)));
+  const usPerBeat = Math.round(60000000 / bpm);
+
+  const track = [];
+  // Tempo Meta-Event
+  track.push(0x00, 0xff, 0x51, 0x03, (usPerBeat >> 16) & 0xff, (usPerBeat >> 8) & 0xff, usPerBeat & 0xff);
+
+  let pendingDelta = 0;
+  notes.forEach((freq) => {
+    if (!freq || freq <= 0) {
+      pendingDelta += stepTicks;
+      return;
+    }
+    const midiNote = Math.max(24, Math.min(108, Math.round(69 + 12 * Math.log2(freq / 440))));
+    track.push(...writeVarLen(pendingDelta), 0x90, midiNote, 110);
+    track.push(...writeVarLen(noteTicks), 0x80, midiNote, 0);
+    pendingDelta = Math.max(0, stepTicks - noteTicks);
+  });
+  track.push(0x00, 0xff, 0x2f, 0x00); // End of Track
+
+  const header = [
+    0x4d, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06,
+    0x00, 0x00, 0x00, 0x01, (ppq >> 8) & 0xff, ppq & 0xff,
+    0x4d, 0x54, 0x72, 0x6b,
+    (track.length >> 24) & 0xff, (track.length >> 16) & 0xff, (track.length >> 8) & 0xff, track.length & 0xff
+  ];
+
+  const blob = new Blob([new Uint8Array([...header, ...track])], { type: 'audio/midi' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `MEL_${bars}T_${bpm}.mid`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setStatus(`EXPORTED MIDI: MEL_${bars}T_${bpm}.mid`);
 }
 
 function downloadSnare() {
@@ -1352,6 +1493,41 @@ async function playHardtekkKick() {
   setStatus(`PLAYING: ${KICK_PRESETS[activeKickMode].label}`);
 }
 
+function loadKickFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const mode = params.get('kick');
+  if (!mode) return;
+
+  setKickMode(mode);
+  if (params.has('start'))  setControlValue('start_hz', 'num-start', params.get('start'));
+  if (params.has('end'))    setControlValue('end_hz', 'num-end', params.get('end'));
+  if (params.has('punch'))  setControlValue('kick_punch', 'num-punch', params.get('punch'));
+  if (params.has('tail'))   setControlValue('kick_tail', 'num-tail', params.get('tail'));
+  if (params.has('drive'))  setControlValue('drive', 'num-drive', params.get('drive'));
+  if (params.has('cutoff')) setControlValue('kick_cutoff', 'num-kick-cutoff', params.get('cutoff'));
+  if (params.has('dur'))    setControlValue('dauer', 'num-dauer', params.get('dur'));
+
+  setStatus('KICK AUS TEIL-LINK GELADEN!');
+}
+
+function shareHardtekkKick() {
+  const p = getHardtekkParams();
+  const url = new URL(window.location.href);
+
+  url.searchParams.set('kick', p.mode);
+  url.searchParams.set('start', p.startHz);
+  url.searchParams.set('end', p.endHz);
+  url.searchParams.set('punch', p.punch);
+  url.searchParams.set('tail', p.tail);
+  url.searchParams.set('drive', p.drive);
+  url.searchParams.set('cutoff', p.cutoff);
+  url.searchParams.set('dur', p.duration);
+
+  navigator.clipboard?.writeText(url.toString()).catch(() => {});
+  setStatus('KICK-LINK KOPIERT!');
+  alert('Kick-Link kopiert:\n' + url.toString());
+}
+
 async function playBass() {
   if (!requireLoginOnly()) return;
   const ctx = await ensureAudioReady();
@@ -1389,7 +1565,7 @@ async function playMelody() {
   const dest = getMasterOut();
   const startBase = ctx.currentTime + 0.03;
 
-  const bpm = parseFloat(document.getElementById('bpm').value) || 180;
+  const bpm = getMelodyBpm();
   const bars = getMelodyBars();
   const stepSec = (60 / bpm) / 2;
   const gate = parseFloat(document.getElementById('melody_gate')?.value || 1.0);
@@ -1407,6 +1583,11 @@ async function playMelody() {
       null,
       activeMelodyPreviewNodes
     );
+    setTimeout(() => {
+      if (currentSession === melodySessionId && isMelodyPlaying) {
+        renderMelodyNoteGrid(idx % 8);
+      }
+    }, Math.round(idx * stepSec * 1000));
   }
 
   const totalSec = notes.length * stepSec + rel + 0.2;
@@ -1417,6 +1598,7 @@ async function playMelody() {
     if (currentSession === melodySessionId) {
       activeMelodyPreviewNodes.length = 0;
       setMelodyButtonState(false);
+      renderMelodyNoteGrid(-1);
       setStatus('MELODIE FERTIG');
     }
   }, Math.ceil(totalSec * 1000));
@@ -1884,7 +2066,7 @@ function clearFixNotes() {
 }
 
 /* =========================================================================
-   7. LIVE-OSZILLOSKOP, PRESET-SNAP & PRODUCER TAG / VOICE STUDIO
+   7. LIVE-OSZILLOSKOP, PRESET-SNAP
    ========================================================================= */
 function initOscilloscope() {
   const canvas = document.getElementById('studio-scope');
@@ -1985,372 +2167,6 @@ function applyModulePreset(mod, params) {
     if (params.duration !== undefined) setControlValue('dauer', 'num-dauer', params.duration);
     playHardtekkKick();
   }
-}
-
-const PRODUCER_PREFIXES = [
-  'DARK', 'ZAAG', 'KRAKEN', 'SUB', 'NEON', 'TOXIC', 'CYBER', 'ACID',
-  'RAVE', 'HYPER', 'HARD', 'DISTORT', 'SYNTH', 'RAW', 'NIGHT', 'CORE',
-  'SHADOW', 'VOLT', 'PSYCHO', 'OSTBLOCK'
-];
-
-const PRODUCER_SUFFIXES = [
-  'TEKK', 'KRAFT', 'LORD', 'DEMON', 'PULSE', 'VORTEX', 'BREAKER', 'REAPER',
-  'SYSTEM', 'BEATS', 'NOISE', 'SHOCK', 'X', '07', '230', '909', 'LAB', 'CORE'
-];
-
-function normalizeNameForSpeech(raw) {
-  const clean = String(raw || '').trim() || 'Sventekk';
-  // Wandelt ALL-CAPS (z.B. "KRAKEN TEKK") in normale Schreibweise um, damit HD-Stimmen nicht buchstabieren
-  return clean.replace(/\b[A-ZÄÖÜ]{3,}\b/g, (word) =>
-    word.charAt(0) + word.slice(1).toLowerCase()
-  );
-}
-
-function generateProducerName() {
-  const pre = PRODUCER_PREFIXES[Math.floor(Math.random() * PRODUCER_PREFIXES.length)];
-  let suf = PRODUCER_SUFFIXES[Math.floor(Math.random() * PRODUCER_SUFFIXES.length)];
-  if (pre === suf) suf = 'TEKK';
-  const joined = normalizeNameForSpeech(Math.random() > 0.45 ? `${pre}${suf}` : `${pre} ${suf}`);
-  const input = document.getElementById('tag-name-input');
-  if (input) input.value = joined;
-  syncProducerTagText();
-  setStatus(`PRODUCER NAME: ${joined.toUpperCase()}`);
-}
-
-function buildPhraseFromName() {
-  const name = normalizeNameForSpeech(document.getElementById('tag-name-input')?.value);
-  const phrase = document.getElementById('tag-phrase')?.value || 'achtung_de';
-  if (phrase === 'only') return name;
-  if (phrase === 'achtung_de') return `Achtung, das ist ${name}!`;
-  if (phrase === 'du_hoerst_de') return `Du hörst ${name} im Mix!`;
-  if (phrase === 'willkommen_de') return `Willkommen bei ${name} Audio!`;
-  if (phrase === 'in_the_mix') return `${name} in the mix!`;
-  if (phrase === 'welcome') return `Welcome to ${name} Hardtekk!`;
-  return `This is ${name}!`;
-}
-
-function syncProducerTagText() {
-  const fullEl = document.getElementById('tag-full-text');
-  if (fullEl) {
-    fullEl.value = buildPhraseFromName();
-  }
-}
-
-function getProducerTagText() {
-  const fullVal = (document.getElementById('tag-full-text')?.value || '').trim();
-  if (fullVal) return normalizeNameForSpeech(fullVal);
-  return buildPhraseFromName();
-}
-
-function getVoiceQualityScore(v) {
-  const name = String(v.name || '');
-  const lang = String(v.lang || '');
-  const isDe = /^de/i.test(lang);
-  const isEn = /^en/i.test(lang);
-  const isNatural = /natural|neural|online|wavenet|multilingual/i.test(name);
-  const isGoogle = /google/i.test(name);
-  const isEnhanced = /premium|enhanced|siri|markus|anna|daniel|samantha|florian|seraphina|conrad|killian|katja|guy|aria|andrew|brian/i.test(name);
-
-  let tier = 30;
-  if (isNatural) tier = 0;
-  else if (isGoogle) tier = 10;
-  else if (isEnhanced) tier = 20;
-
-  let langBias = 8;
-  if (isDe) langBias = 0;
-  else if (isEn) langBias = 2;
-
-  return tier + langBias;
-}
-
-function formatVoiceLabel(v) {
-  const raw = String(v.name || 'Voice');
-  const isHD = /natural|neural|online|google|premium|enhanced|multilingual/i.test(raw);
-  const cleanName = raw
-    .replace(/^Microsoft\s+/i, '')
-    .replace(/\s+Online\s*\(Natural\)/i, '')
-    .replace(/\s*-\s*German\s*\([^)]+\)/i, '')
-    .replace(/\s*-\s*English\s*\([^)]+\)/i, '')
-    .trim()
-    .slice(0, 24);
-  return `${isHD ? '★ HD · ' : ''}${cleanName} (${v.lang})`;
-}
-
-function initVoiceList() {
-  const sel = document.getElementById('tag-voice-select');
-  if (!sel || !('speechSynthesis' in window)) return;
-
-  const populate = () => {
-    const all = window.speechSynthesis.getVoices() || [];
-    if (!all.length) return;
-
-    // Bevorzugt hochwertige DE & EN Stimmen ganz oben
-    const filtered = all.filter(v => /^(de|en)/i.test(v.lang));
-    const pool = filtered.length ? filtered : all;
-
-    availableVoices = pool.slice().sort((a, b) => {
-      const diff = getVoiceQualityScore(a) - getVoiceQualityScore(b);
-      if (diff !== 0) return diff;
-      return a.name.localeCompare(b.name);
-    });
-
-    const prevName = sel.dataset.selectedVoiceName || '';
-    sel.innerHTML = '';
-    availableVoices.forEach((v, idx) => {
-      const opt = document.createElement('option');
-      opt.value = String(idx);
-      opt.textContent = formatVoiceLabel(v);
-      sel.appendChild(opt);
-    });
-
-    if (prevName) {
-      const matchIdx = availableVoices.findIndex(v => v.name === prevName);
-      if (matchIdx >= 0) sel.value = String(matchIdx);
-    } else {
-      sel.value = '0';
-    }
-  };
-
-  sel.addEventListener('change', () => {
-    const v = availableVoices[parseInt(sel.value, 10)];
-    if (v) sel.dataset.selectedVoiceName = v.name;
-  });
-
-  populate();
-  setTimeout(populate, 400);
-  setTimeout(populate, 1200);
-  window.speechSynthesis.onvoiceschanged = populate;
-}
-
-function triggerTagImpact() {
-  try {
-    const ctx = getAudioCtx();
-    const dest = getMasterOut();
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(140, now);
-    osc.frequency.exponentialRampToValueAtTime(36, now + 0.2);
-    g.gain.setValueAtTime(0.24, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-    osc.connect(g);
-    g.connect(dest);
-    osc.start(now);
-    osc.stop(now + 0.26);
-  } catch (e) {}
-}
-
-function stopSpeechKeepAlive() {
-  if (speechKeepAliveTimer) {
-    clearInterval(speechKeepAliveTimer);
-    speechKeepAliveTimer = null;
-  }
-  if (speechStartTimer) {
-    clearTimeout(speechStartTimer);
-    speechStartTimer = null;
-  }
-}
-
-function speakProducerTag() {
-  if (!('speechSynthesis' in window)) {
-    alert('Sprachausgabe wird von diesem Browser nicht unterstützt.');
-    return;
-  }
-
-  if (!availableVoices.length) {
-    initVoiceList();
-  }
-
-  const text = getProducerTagText();
-  const pitch = parseFloat(document.getElementById('tag_pitch')?.value || '1.0');
-  const rate = parseFloat(document.getElementById('tag_speed')?.value || '1.0');
-  const voiceIdx = parseInt(document.getElementById('tag-voice-select')?.value || '0', 10);
-  const statusEl = document.getElementById('tag-rec-status');
-
-  stopSpeechKeepAlive();
-
-  const needsCancel = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-  if (needsCancel) {
-    window.speechSynthesis.cancel();
-  }
-
-  triggerTagImpact();
-
-  const startDelay = needsCancel ? 120 : 60;
-  speechStartTimer = setTimeout(() => {
-    const utter = new SpeechSynthesisUtterance(text);
-    activeUtterance = utter; // Verhindert Chrome-GC-Abbruch mitten im Satz!
-
-    utter.volume = 1.0;
-    utter.pitch = Math.max(0.5, Math.min(1.6, pitch));
-    utter.rate = Math.max(0.6, Math.min(1.5, rate));
-
-    const chosen = availableVoices[voiceIdx];
-    if (chosen) {
-      utter.voice = chosen;
-      utter.lang = chosen.lang;
-    } else {
-      utter.lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en-US' : 'de-DE';
-    }
-
-    utter.onstart = () => {
-      if (statusEl) {
-        statusEl.style.color = 'var(--cyan)';
-        statusEl.textContent = `🔊 "${text}"`;
-      }
-      // Chrome-Workaround: verhindert stummes Pausieren bei längeren Sätzen
-      speechKeepAliveTimer = setInterval(() => {
-        if (!window.speechSynthesis.speaking) {
-          stopSpeechKeepAlive();
-          return;
-        }
-        window.speechSynthesis.resume();
-      }, 3500);
-    };
-
-    utter.onend = () => {
-      stopSpeechKeepAlive();
-      activeUtterance = null;
-      setStatus('VOICE TAG FERTIG');
-    };
-
-    utter.onerror = (ev) => {
-      stopSpeechKeepAlive();
-      activeUtterance = null;
-      if (ev && ev.error !== 'interrupted' && ev.error !== 'canceled' && statusEl) {
-        statusEl.style.color = '#fca5a5';
-        statusEl.textContent = `Voice-Fehler (${ev.error}) – andere Stimme wählen.`;
-      }
-    };
-
-    window.speechSynthesis.resume();
-    window.speechSynthesis.speak(utter);
-    setStatus(`VOICE TAG: ${text.toUpperCase().slice(0, 32)}`);
-  }, startDelay);
-}
-
-async function recordVoiceTag() {
-  if (!requireLoginOnly()) return;
-  if (isRecordingTag) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-    alert('Mikrofon-Aufnahme wird von diesem Browser nicht unterstützt.');
-    return;
-  }
-
-  const recBtn = document.getElementById('btn-tag-rec');
-  const statusEl = document.getElementById('tag-rec-status');
-  isRecordingTag = true;
-  if (recBtn) {
-    recBtn.disabled = true;
-    recBtn.textContent = '● 3s...';
-  }
-  if (statusEl) {
-    statusEl.style.color = '#ff8c52';
-    statusEl.textContent = (typeof t === 'function') ? t('tag_rec_active') : 'Aufnahme läuft (3s) – sprich deinen Namen!';
-  }
-
-  let stream = null;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const chunks = [];
-    const recorder = new MediaRecorder(stream);
-    recorder.ondataavailable = (ev) => {
-      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-    };
-
-    const recordedBlob = await new Promise((resolve, reject) => {
-      recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }));
-      recorder.onerror = (ev) => reject(ev.error || new Error('Recording error'));
-      recorder.start();
-      setTimeout(() => {
-        if (recorder.state !== 'inactive') recorder.stop();
-      }, 3000);
-    });
-
-    const arrayBuf = await recordedBlob.arrayBuffer();
-    const ctx = await ensureAudioReady();
-    recordedTagBuffer = await ctx.decodeAudioData(arrayBuf.slice(0));
-
-    if (statusEl) {
-      statusEl.style.color = '#6ee7b7';
-      statusEl.textContent = (typeof t === 'function') ? t('tag_rec_ready') : '✔ Aufnahme bereit – jetzt mit Rave-FX anhören oder als .WAV laden!';
-    }
-    const playBtn = document.getElementById('btn-tag-play-rec');
-    const dlBtn = document.getElementById('btn-tag-dl');
-    if (playBtn) playBtn.disabled = false;
-    if (dlBtn) dlBtn.disabled = false;
-    setStatus('VOICE TAG RECORDED');
-  } catch (err) {
-    if (statusEl) {
-      statusEl.style.color = '#fca5a5';
-      statusEl.textContent = 'Mic: ' + (err && err.message ? err.message : err);
-    }
-  } finally {
-    if (stream) {
-      stream.getTracks().forEach(tr => { try { tr.stop(); } catch (e) {} });
-    }
-    isRecordingTag = false;
-    if (recBtn) {
-      recBtn.disabled = false;
-      recBtn.textContent = (typeof t === 'function') ? t('tag_btn_rec') : '🎙 3s Aufnehmen';
-    }
-  }
-}
-
-function renderVoiceTagChain(ctx, dest, buffer, startTime) {
-  const pitchVal = parseFloat(document.getElementById('tag_pitch')?.value || '0.85');
-  const driveVal = parseFloat(document.getElementById('tag_drive')?.value || '6');
-
-  const src = ctx.createBufferSource();
-  src.buffer = buffer;
-  src.playbackRate.setValueAtTime(Math.max(0.55, Math.min(1.6, pitchVal)), startTime);
-
-  const hp = ctx.createBiquadFilter();
-  hp.type = 'highpass';
-  hp.frequency.setValueAtTime(110, startTime);
-
-  const presence = ctx.createBiquadFilter();
-  presence.type = 'peaking';
-  presence.frequency.setValueAtTime(2400, startTime);
-  presence.gain.setValueAtTime(6.5, startTime);
-
-  const shaper = ctx.createWaveShaper();
-  shaper.curve = makeDistortionCurve(driveVal, driveVal > 12 ? 'gabber' : 'soft');
-  shaper.oversample = '2x';
-
-  const echo = createEchoChain(ctx, dest, 0.24);
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(1.15, startTime);
-
-  src.connect(hp);
-  hp.connect(presence);
-  presence.connect(shaper);
-  shaper.connect(gain);
-  gain.connect(echo.input);
-
-  src.start(startTime);
-}
-
-async function playRecordedTag() {
-  if (!requireLoginOnly()) return;
-  if (!recordedTagBuffer) return;
-  const ctx = await ensureAudioReady();
-  renderVoiceTagChain(ctx, getMasterOut(), recordedTagBuffer, ctx.currentTime + 0.02);
-  setStatus('PLAYING VOICE TAG + FX');
-}
-
-function downloadVoiceTag() {
-  if (!recordedTagBuffer) {
-    alert((typeof t === 'function') ? t('tag_need_rec') : 'Bitte zuerst über "🎙 3s Aufnehmen" deine Stimme einsprechen.');
-    return;
-  }
-  const pitchVal = Math.max(0.55, Math.min(1.6, parseFloat(document.getElementById('tag_pitch')?.value || '0.85')));
-  const rawName = (document.getElementById('tag-name-input')?.value || 'TAG').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 7) || 'TAG';
-  const dur = (recordedTagBuffer.duration / pitchVal) + 0.75;
-  renderAndDownload(dur, `TAG_${rawName}.wav`, (ctx, dest) => {
-    renderVoiceTagChain(ctx, dest, recordedTagBuffer, 0);
-  });
 }
 
 /* =========================================================================
@@ -2687,6 +2503,945 @@ function initLabKick() {
   updateLabSeqButton();
 }
 
+/* =========================================================================
+   8. DROP & BUILDUP GENERATOR (RISER + SNARE-ROLL + FAKE-DROP + STEMS)
+   ========================================================================= */
+const DROP_PRESETS = {
+  hardtekk:   { label: 'HARDTEKK',   bpm: 185, bars: '4', fake: 'tease',   riser: 0.95, roll: 1.00, gap: 1.00, impact: 1.05, drive: 7 },
+  uptempo:    { label: 'UPTEMPO',    bpm: 210, bars: '4', fake: 'tease',   riser: 1.15, roll: 1.15, gap: 0.50, impact: 1.25, drive: 12 },
+  fakedrop:   { label: 'FAKE-DROP',  bpm: 188, bars: '4', fake: 'silence', riser: 1.05, roll: 1.00, gap: 1.50, impact: 1.35, drive: 8 },
+  industrial: { label: 'INDUSTRIAL', bpm: 165, bars: '4', fake: 'tease',   riser: 0.90, roll: 0.95, gap: 1.00, impact: 1.20, drive: 14 }
+};
+
+let activeDropMode = 'hardtekk';
+let dropPreviewState = { playing: false, bus: null, timers: [] };
+
+function setDropMode(mode) {
+  const p = DROP_PRESETS[mode];
+  if (!p) return;
+  activeDropMode = mode;
+  document.querySelectorAll('.drop-style').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.dropmode === mode);
+  });
+  const badge = document.getElementById('drop-mode-badge');
+  if (badge) badge.innerText = p.label;
+
+  const barsEl = document.getElementById('drop-bars');
+  const fakeEl = document.getElementById('drop-fake-type');
+  if (barsEl) barsEl.value = p.bars;
+  if (fakeEl) fakeEl.value = p.fake;
+
+  setControlValue('drop_bpm', 'num-drop-bpm', p.bpm);
+  setControlValue('drop_riser', 'num-drop-riser', p.riser);
+  setControlValue('drop_roll', 'num-drop-roll', p.roll);
+  setControlValue('drop_gap', 'num-drop-gap', p.gap);
+  setControlValue('drop_impact', 'num-drop-impact', p.impact);
+  setControlValue('drop_drive', 'num-drop-drive', p.drive);
+  setStatus(`DROP MODUS: ${p.label}`);
+}
+
+function getDropParams() {
+  const bpm = Math.max(130, Math.min(230, parseFloat(document.getElementById('drop_bpm')?.value || 185)));
+  const bars = parseInt(document.getElementById('drop-bars')?.value || '4', 10) || 4;
+  const fakeType = document.getElementById('drop-fake-type')?.value || 'tease';
+  const riser = parseFloat(document.getElementById('drop_riser')?.value ?? 0.95);
+  const roll = parseFloat(document.getElementById('drop_roll')?.value ?? 1.0);
+  const gapBeats = fakeType === 'none' ? 0 : parseFloat(document.getElementById('drop_gap')?.value ?? 1.0);
+  const impact = parseFloat(document.getElementById('drop_impact')?.value ?? 1.0);
+  const drive = parseFloat(document.getElementById('drop_drive')?.value ?? 6);
+  const beatSec = 60 / bpm;
+  const buildupDur = bars * 4 * beatSec;
+  const dropBars = 2;
+  const dropDur = dropBars * 4 * beatSec;
+  const gapSec = Math.min(buildupDur * 0.4, gapBeats * beatSec);
+  const cutStart = Math.max(beatSec, buildupDur - gapSec);
+  return {
+    mode: activeDropMode,
+    bpm,
+    bars,
+    fakeType,
+    riser,
+    roll,
+    gapBeats,
+    impact,
+    drive,
+    beatSec,
+    buildupDur,
+    cutStart,
+    dropStart: buildupDur,
+    dropBars,
+    totalDur: buildupDur + dropDur
+  };
+}
+
+function createWhiteNoiseBuffer(ctx, durationSec) {
+  const len = Math.max(1, Math.ceil(ctx.sampleRate * durationSec));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  return buf;
+}
+
+function createReverseNoiseSuck(ctx, dest, peakTime, dur, gainVal) {
+  const src = ctx.createBufferSource();
+  src.buffer = createWhiteNoiseBuffer(ctx, dur + 0.02);
+  const f = ctx.createBiquadFilter();
+  f.type = 'bandpass';
+  f.Q.setValueAtTime(1.6, peakTime - dur);
+  f.frequency.setValueAtTime(350, peakTime - dur);
+  f.frequency.exponentialRampToValueAtTime(6800, peakTime);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, peakTime - dur);
+  g.gain.exponentialRampToValueAtTime(gainVal, peakTime - 0.01);
+  g.gain.linearRampToValueAtTime(0.0001, peakTime + 0.015);
+  src.connect(f);
+  f.connect(g);
+  g.connect(dest);
+  src.start(peakTime - dur);
+  src.stop(peakTime + 0.02);
+}
+
+function renderDropRiserStem(ctx, dest, p, t0) {
+  if (p.riser <= 0.01) return;
+  const endT = t0 + p.cutStart;
+  const dur = Math.max(0.2, endT - t0);
+
+  // Sidechain-Pumpen (4tel-Takt) auf dem kompletten Riser-Bus
+  const pumpBus = ctx.createGain();
+  pumpBus.gain.setValueAtTime(1.0, t0);
+  const totalBeats = Math.floor(p.cutStart / p.beatSec);
+  for (let b = 0; b < totalBeats; b++) {
+    const bt = t0 + b * p.beatSec;
+    pumpBus.gain.setValueAtTime(0.35, bt);
+    pumpBus.gain.linearRampToValueAtTime(1.0, bt + Math.min(0.14, p.beatSec * 0.45));
+  }
+
+  // Riser-Sättigung für fetten Analogsynth-Charakter
+  const riserDrive = ctx.createWaveShaper();
+  riserDrive.curve = makeDistortionCurve(4.5, 'soft');
+  pumpBus.connect(riserDrive);
+  riserDrive.connect(dest);
+
+  // 1) Breiter Noise-Sweep (Highpass -> öffnet nach oben)
+  const noiseSrc = ctx.createBufferSource();
+  noiseSrc.buffer = createWhiteNoiseBuffer(ctx, dur + 0.25);
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'bandpass';
+  hp.Q.setValueAtTime(p.mode === 'industrial' ? 3.5 : 1.5, t0);
+  hp.frequency.setValueAtTime(220, t0);
+  hp.frequency.exponentialRampToValueAtTime(p.mode === 'uptempo' ? 12000 : 8800, endT);
+
+  const nGain = ctx.createGain();
+  nGain.gain.setValueAtTime(0.001, t0);
+  nGain.gain.exponentialRampToValueAtTime(0.36 * p.riser, endT - 0.03);
+  nGain.gain.exponentialRampToValueAtTime(0.0001, endT + 0.16); // weicher Hall-Ausklang in die Stille
+
+  noiseSrc.connect(hp);
+  hp.connect(nGain);
+  nGain.connect(pumpBus);
+  noiseSrc.start(t0);
+  noiseSrc.stop(endT + 0.18);
+
+  // 2) 3-fach verstimmter SuperSaw Riser + Sub-Layer
+  const detunes = [-22, 0, 22];
+  const startFreq = p.mode === 'industrial' ? 68 : 98;
+  const topFreq = p.mode === 'uptempo' ? 1560 : 1040;
+
+  const oFilter = ctx.createBiquadFilter();
+  oFilter.type = 'lowpass';
+  oFilter.Q.setValueAtTime(3.2, t0);
+  oFilter.frequency.setValueAtTime(380, t0);
+  oFilter.frequency.exponentialRampToValueAtTime(10500, endT);
+
+  const oGain = ctx.createGain();
+  oGain.gain.setValueAtTime(0.001, t0);
+  oGain.gain.exponentialRampToValueAtTime(0.18 * p.riser, endT - 0.02);
+  oGain.gain.exponentialRampToValueAtTime(0.0001, endT + 0.14);
+
+  detunes.forEach((cents) => {
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.detune.setValueAtTime(cents, t0);
+    osc.frequency.setValueAtTime(startFreq, t0);
+    osc.frequency.exponentialRampToValueAtTime(topFreq, endT);
+    osc.connect(oFilter);
+    osc.start(t0);
+    osc.stop(endT + 0.16);
+  });
+
+  oFilter.connect(oGain);
+  oGain.connect(pumpBus);
+
+  // 3) Reverse-Suck direkt auf den Drop-Start (zieht den Drop rein!)
+  const suckDur = Math.min(0.45, Math.max(0.16, p.dropStart - p.cutStart));
+  if (p.dropStart - p.cutStart >= 0.12) {
+    createReverseNoiseSuck(ctx, dest, t0 + p.dropStart, suckDur, 0.34 * p.riser);
+  }
+}
+
+function renderDropSnareRollStem(ctx, dest, p, t0) {
+  if (p.roll <= 0.01) return;
+  const isOffline = (typeof OfflineAudioContext !== 'undefined') && (ctx instanceof OfflineAudioContext);
+
+  const rollBus = ctx.createGain();
+  rollBus.gain.setValueAtTime(0.82 * p.roll, t0);
+
+  const rollHp = ctx.createBiquadFilter();
+  rollHp.type = 'highpass';
+  rollHp.frequency.setValueAtTime(110, t0);
+  rollHp.frequency.exponentialRampToValueAtTime(1150, t0 + p.cutStart);
+
+  const rollShaper = ctx.createWaveShaper();
+  rollShaper.curve = makeDistortionCurve(Math.min(20, 4 + p.drive * 0.6), p.mode === 'uptempo' ? 'industrial' : 'soft');
+  rollShaper.oversample = isOffline ? '2x' : 'none';
+
+  const rollLp = ctx.createBiquadFilter();
+  rollLp.type = 'lowpass';
+  rollLp.frequency.setValueAtTime(10200, t0);
+
+  rollBus.connect(rollShaper);
+  rollShaper.connect(rollHp);
+  rollHp.connect(rollLp);
+  rollLp.connect(dest);
+
+  // 1x gemeinsamer Noise-Buffer für alle Roll-Schläge (spart massiv CPU beim Scrollen)
+  const sharedNoiseBuf = createWhiteNoiseBuffer(ctx, 0.2);
+
+  // Treibende Highpass-Buildup-Kicks auf den Beats in den ersten 68% des Buildups
+  const buildupKickEnd = t0 + p.cutStart * 0.68;
+  const kickHp = ctx.createBiquadFilter();
+  kickHp.type = 'highpass';
+  kickHp.frequency.setValueAtTime(135, t0);
+  kickHp.frequency.exponentialRampToValueAtTime(340, buildupKickEnd);
+  const kickHpGain = ctx.createGain();
+  kickHpGain.gain.setValueAtTime(0.58 * p.roll, t0);
+  kickHp.connect(kickHpGain);
+  kickHpGain.connect(dest);
+
+  for (let b = 0; t0 + b * p.beatSec < buildupKickEnd - 0.02; b++) {
+    const kt = t0 + b * p.beatSec;
+    triggerKick(ctx, kickHp, {
+      mode: 'hard',
+      startHz: 190,
+      endHz: 58,
+      punch: 16,
+      tail: 0.45,
+      crunch: 0.25,
+      drive: 8,
+      dist: 1.8,
+      cutoff: 5500,
+      duration: Math.min(0.24, p.beatSec * 0.75)
+    }, kt);
+  }
+
+  // Beschleunigender Snare-Roll über den gemeinsamen Bus
+  const baseTone = p.mode === 'uptempo' ? 275 : (p.mode === 'industrial' ? 235 : 205);
+  const snapMul = p.mode === 'uptempo' ? 3.1 : 2.4;
+  const totalBeats = p.bars * 4;
+  let curBeat = 0;
+
+  while (curBeat < totalBeats) {
+    const t = t0 + curBeat * p.beatSec;
+    if (t >= t0 + p.cutStart - 0.012) break;
+
+    const progress = curBeat / totalBeats;
+    const isDownbeat = Math.abs(curBeat - Math.round(curBeat)) < 0.01;
+    const hitLevel = (isDownbeat ? 0.62 : 0.38) + 0.55 * progress;
+    const hitDur = Math.max(0.055, 0.16 - progress * 0.095);
+    const tone = baseTone * (1 + progress * 0.42);
+
+    // Noise-Anteil (shared buffer)
+    const nSrc = ctx.createBufferSource();
+    nSrc.buffer = sharedNoiseBuf;
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.85 * hitLevel, t);
+    nGain.gain.exponentialRampToValueAtTime(0.001, t + hitDur);
+    nSrc.connect(nGain);
+    nGain.connect(rollBus);
+    nSrc.start(t);
+    nSrc.stop(t + hitDur + 0.01);
+
+    // Kessel-Punch (Triangle/Square)
+    const osc = ctx.createOscillator();
+    osc.type = p.mode === 'industrial' ? 'square' : 'triangle';
+    osc.frequency.setValueAtTime(Math.max(85, tone * snapMul * 0.55), t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(48, tone * 0.35), t + Math.min(0.09, hitDur * 0.7));
+    const oGain = ctx.createGain();
+    oGain.gain.setValueAtTime(0.78 * hitLevel, t);
+    oGain.gain.exponentialRampToValueAtTime(0.001, t + Math.min(0.12, hitDur * 0.85));
+    osc.connect(oGain);
+    oGain.connect(rollBus);
+    osc.start(t);
+    osc.stop(t + hitDur + 0.01);
+
+    if (progress < 0.42) curBeat += 0.5;        // 8tel
+    else if (progress < 0.76) curBeat += 0.25;  // 16tel
+    else curBeat += 0.125;                      // 32tel Roll
+  }
+
+  // Fake-Drop Tease: knackiger Kick + kurze Pause vor dem Drop
+  if (p.fakeType === 'tease' && p.gapBeats >= 0.5) {
+    const teaseTime = t0 + p.cutStart + Math.min(0.16, p.beatSec * 0.32);
+    if (teaseTime < t0 + p.dropStart - 0.14) {
+      const teaseGain = ctx.createGain();
+      teaseGain.gain.setValueAtTime(0.95, teaseTime);
+      teaseGain.connect(dest);
+      triggerKick(ctx, teaseGain, {
+        mode: 'hard',
+        startHz: 210,
+        endHz: 54,
+        punch: 18,
+        tail: 0.25,
+        crunch: 0.35,
+        drive: 11,
+        dist: 2.2,
+        cutoff: 6200,
+        duration: 0.16
+      }, teaseTime);
+    }
+  }
+}
+
+function renderDropImpactStem(ctx, dest, p, t0) {
+  if (p.impact <= 0.01) return;
+  const dropT = t0 + p.dropStart;
+
+  // Fetter Sub-Drop Boom
+  const subOsc = ctx.createOscillator();
+  subOsc.type = 'sine';
+  subOsc.frequency.setValueAtTime(125, dropT);
+  subOsc.frequency.exponentialRampToValueAtTime(34, dropT + 0.85);
+  const subGain = ctx.createGain();
+  subGain.gain.setValueAtTime(0.75 * p.impact, dropT);
+  subGain.gain.exponentialRampToValueAtTime(0.0001, dropT + 0.95);
+  subOsc.connect(subGain);
+  subGain.connect(dest);
+  subOsc.start(dropT);
+  subOsc.stop(dropT + 0.98);
+
+  // Stereo-artiger Crash / Downlifter (Highpass -> Lowpass Sweep)
+  const crashSrc = ctx.createBufferSource();
+  crashSrc.buffer = createWhiteNoiseBuffer(ctx, 1.5);
+  const crashHp = ctx.createBiquadFilter();
+  crashHp.type = 'highpass';
+  crashHp.frequency.setValueAtTime(1800, dropT);
+  const crashLp = ctx.createBiquadFilter();
+  crashLp.type = 'lowpass';
+  crashLp.frequency.setValueAtTime(11500, dropT);
+  crashLp.frequency.exponentialRampToValueAtTime(900, dropT + 1.35);
+
+  const crashGain = ctx.createGain();
+  crashGain.gain.setValueAtTime(0.48 * p.impact, dropT);
+  crashGain.gain.exponentialRampToValueAtTime(0.0001, dropT + 1.4);
+
+  crashSrc.connect(crashHp);
+  crashHp.connect(crashLp);
+  crashLp.connect(crashGain);
+  crashGain.connect(dest);
+  crashSrc.start(dropT);
+  crashSrc.stop(dropT + 1.42);
+
+  // Rave-Stab / Screech Akzent exakt auf Beat 1 des Drops
+  const stabFilter = ctx.createBiquadFilter();
+  stabFilter.type = 'lowpass';
+  stabFilter.Q.setValueAtTime(4.0, dropT);
+  stabFilter.frequency.setValueAtTime(6500, dropT);
+  stabFilter.frequency.exponentialRampToValueAtTime(480, dropT + 0.55);
+
+  const stabGain = ctx.createGain();
+  stabGain.gain.setValueAtTime(0.24 * p.impact, dropT);
+  stabGain.gain.exponentialRampToValueAtTime(0.0001, dropT + 0.6);
+
+  [-14, 0, 14].forEach((c) => {
+    const sOsc = ctx.createOscillator();
+    sOsc.type = 'sawtooth';
+    sOsc.detune.setValueAtTime(c, dropT);
+    sOsc.frequency.setValueAtTime(p.mode === 'uptempo' ? 220 : 146.8, dropT);
+    sOsc.frequency.exponentialRampToValueAtTime(p.mode === 'uptempo' ? 196 : 130.8, dropT + 0.5);
+    sOsc.connect(stabFilter);
+    sOsc.start(dropT);
+    sOsc.stop(dropT + 0.62);
+  });
+  stabFilter.connect(stabGain);
+  stabGain.connect(dest);
+}
+
+function renderDropKicksStem(ctx, dest, p, t0) {
+  const dropT = t0 + p.dropStart;
+  const dropBeats = p.dropBars * 4;
+  const kickLen = Math.min(0.42, p.beatSec * 0.98);
+
+  const kickBus = ctx.createGain();
+  kickBus.gain.setValueAtTime(1.08, dropT);
+  kickBus.connect(dest);
+
+  const hatBus = ctx.createGain();
+  hatBus.gain.setValueAtTime(0.48, dropT);
+  hatBus.connect(dest);
+
+  for (let b = 0; b < dropBeats; b++) {
+    const hitT = dropT + b * p.beatSec;
+    if (p.mode === 'uptempo') {
+      triggerUptempoKick(ctx, kickBus, {
+        mode: 'zaag',
+        startHz: 340,
+        endHz: 54,
+        zaagMix: 0.78,
+        snapMs: 26,
+        drive: Math.min(35, 16 + p.drive),
+        duration: kickLen
+      }, hitT);
+    } else {
+      const isInd = p.mode === 'industrial';
+      triggerKick(ctx, kickBus, {
+        mode: isInd ? 'industrial' : 'hard',
+        startHz: isInd ? 175 : 210,
+        endHz: isInd ? 45 : 48,
+        punch: isInd ? 15 : 19,
+        tail: isInd ? 0.78 : 0.72,
+        crunch: isInd ? 0.52 : 0.28,
+        drive: Math.min(26, 9 + p.drive),
+        dist: isInd ? 2.8 : 2.3,
+        cutoff: isInd ? 4600 : 6800,
+        duration: kickLen
+      }, hitT);
+    }
+
+    // Treibende Offbeat-HiHat & Open-Hat Groove im Drop
+    const offT = hitT + p.beatSec * 0.5;
+    triggerHiHat(ctx, hatBus, offT, b % 2 === 1);
+  }
+}
+
+function renderDropComposition(ctx, dest, p, t0, stem = 'all') {
+  const bus = ctx.createGain();
+  bus.gain.setValueAtTime(1.0, t0);
+
+  if (p.drive > 1.5 && stem === 'all') {
+    const isOffline = (typeof OfflineAudioContext !== 'undefined') && (ctx instanceof OfflineAudioContext);
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = makeDistortionCurve(p.drive * 1.1, 'soft');
+    shaper.oversample = isOffline ? '2x' : 'none';
+    bus.connect(shaper);
+    shaper.connect(dest);
+  } else {
+    bus.connect(dest);
+  }
+
+  if (stem === 'all' || stem === 'riser') renderDropRiserStem(ctx, bus, p, t0);
+  if (stem === 'all' || stem === 'roll') renderDropSnareRollStem(ctx, bus, p, t0);
+  if (stem === 'all' || stem === 'impact') renderDropImpactStem(ctx, bus, p, t0);
+  if (stem === 'all' || stem === 'drop') renderDropKicksStem(ctx, bus, p, t0);
+}
+
+function stopDropPreview(silent = false) {
+  dropPreviewState.timers.forEach(id => clearTimeout(id));
+  dropPreviewState.timers = [];
+  if (dropPreviewState.bus) {
+    try { dropPreviewState.bus.disconnect(); } catch (e) {}
+    dropPreviewState.bus = null;
+  }
+  dropPreviewState.playing = false;
+
+  const btn = document.getElementById('btn-drop-play');
+  if (btn) {
+    btn.className = 'btn btn-cyan';
+    btn.innerText = (typeof t === 'function') ? t('drop_btn_play') : '▶ Drop anhören';
+  }
+  const phaseEl = document.getElementById('drop-phase-status');
+  if (phaseEl && !silent) phaseEl.innerText = '';
+}
+
+async function toggleDropPreview() {
+  if (dropPreviewState.playing) {
+    stopDropPreview(false);
+    setStatus('DROP PREVIEW STOPPED');
+    return;
+  }
+  if (!requireLoginOnly()) return;
+
+  const phaseEl = document.getElementById('drop-phase-status');
+  try {
+    const ctx = await ensureAudioReady();
+    const p = getDropParams();
+    const t0 = ctx.currentTime + 0.03;
+
+    const previewBus = ctx.createGain();
+    previewBus.gain.setValueAtTime(0.95, t0);
+    previewBus.connect(getMasterOut());
+
+    renderDropComposition(ctx, previewBus, p, t0, 'all');
+
+    dropPreviewState.playing = true;
+    dropPreviewState.bus = previewBus;
+
+    const btn = document.getElementById('btn-drop-play');
+    if (btn) {
+      btn.className = 'btn btn-orange';
+      btn.innerText = (typeof t === 'function') ? t('drop_btn_stop') : '■ Stop';
+    }
+
+    if (phaseEl) phaseEl.innerText = `🔥 BUILDUP (${p.bars} Bars · ${p.bpm} BPM)...`;
+
+    const cutMs = Math.max(50, p.cutStart * 1000);
+    const dropMs = Math.max(100, p.dropStart * 1000);
+    const endMs = Math.max(200, p.totalDur * 1000 + 120);
+
+    if (p.fakeType !== 'none' && p.gapBeats > 0) {
+      dropPreviewState.timers.push(setTimeout(() => {
+        if (dropPreviewState.playing && phaseEl) {
+          phaseEl.innerText = p.fakeType === 'tease' ? '⚡ FAKE-DROP TEASE + CUT!' : '🔇 SILENCE CUT...';
+        }
+      }, cutMs));
+    }
+
+    dropPreviewState.timers.push(setTimeout(() => {
+      if (dropPreviewState.playing && phaseEl) phaseEl.innerText = '💥 DROP!!';
+    }, dropMs));
+
+    dropPreviewState.timers.push(setTimeout(() => {
+      stopDropPreview(false);
+      setStatus(`READY: DROP ${p.mode.toUpperCase()}`);
+    }, endMs));
+
+    setStatus(`PLAYING: DROP (${p.bars} BARS · ${p.bpm} BPM)`);
+  } catch (err) {
+    console.error('Drop Preview Error:', err);
+    stopDropPreview(true);
+    if (phaseEl) phaseEl.innerText = '⚠️ Fehler: ' + (err?.message || err);
+    setStatus('DROP ERROR');
+  }
+}
+
+function downloadDropMix() {
+  const p = getDropParams();
+  const tag = p.mode.slice(0, 4).toUpperCase();
+  renderAndDownload(p.totalDur + 0.15, `DROP_${tag}_${p.bpm}BPM.wav`,
+    (ctx, dest) => renderDropComposition(ctx, dest, p, 0, 'all'));
+}
+
+async function downloadDropStems() {
+  if (!(await consumeExportCredit())) return;
+  const p = getDropParams();
+  const sampleRate = 44100;
+  const totalSec = p.totalDur + 0.15;
+  const stems = [
+    { id: 'riser',  name: `STEM_1_RISER_${p.bpm}.wav` },
+    { id: 'roll',   name: `STEM_2_SNARE_ROLL_${p.bpm}.wav` },
+    { id: 'impact', name: `STEM_3_IMPACT_${p.bpm}.wav` },
+    { id: 'drop',   name: `STEM_4_DROP_KICKS_${p.bpm}.wav` }
+  ];
+
+  setStatus('RENDERING 4 DROP STEMS...');
+  for (let i = 0; i < stems.length; i++) {
+    const s = stems[i];
+    const offlineCtx = new OfflineAudioContext(1, Math.ceil(sampleRate * totalSec), sampleRate);
+    const limiter = offlineCtx.createDynamicsCompressor();
+    limiter.threshold.setValueAtTime(-3.0, 0);
+    limiter.knee.setValueAtTime(2.0, 0);
+    limiter.ratio.setValueAtTime(16.0, 0);
+    limiter.attack.setValueAtTime(0.002, 0);
+    limiter.release.setValueAtTime(0.08, 0);
+    limiter.connect(offlineCtx.destination);
+
+    renderDropComposition(offlineCtx, limiter, p, 0, s.id);
+    const buf = await offlineCtx.startRendering();
+    const blob = audioBufferToWav(buf);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = s.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    if (i < stems.length - 1) await new Promise(r => setTimeout(r, 260));
+  }
+  incrementDownloadCounter();
+  setStatus(`EXPORTED 4 STEMS (${p.bpm} BPM)`);
+}
+
+/* =========================================================================
+   9. BPM, TONART (KEY / CAMELOT) & SUB-KICK FINDER (100% LOKAL)
+   ========================================================================= */
+const analyzerState = { buffer: null, source: null, playing: false, result: null, filename: '' };
+
+function extractMonoSlice(audioBuffer, maxSec, targetRate) {
+  const sr = audioBuffer.sampleRate;
+  const totalSamples = audioBuffer.length;
+  const sliceSamples = Math.min(totalSamples, Math.floor(sr * maxSec));
+  const startOffset = totalSamples > sliceSamples ? Math.floor((totalSamples - sliceSamples) / 2) : 0;
+
+  const ch0 = audioBuffer.getChannelData(0);
+  const ch1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : null;
+  const step = Math.max(1, Math.floor(sr / targetRate));
+  const outLen = Math.max(1, Math.floor(sliceSamples / step));
+  const out = new Float32Array(outLen);
+
+  for (let i = 0; i < outLen; i++) {
+    let sum = 0;
+    const base = startOffset + i * step;
+    for (let k = 0; k < step; k++) {
+      const idx = base + k;
+      const v = ch1 ? (ch0[idx] + ch1[idx]) * 0.5 : ch0[idx];
+      sum += v;
+    }
+    out[i] = sum / step;
+  }
+  return { samples: out, sampleRate: sr / step };
+}
+
+function goertzelPower(samples, sampleRate, freq) {
+  const N = samples.length;
+  if (N < 16 || freq <= 0 || freq >= sampleRate * 0.49) return 0;
+  const omega = (2 * Math.PI * freq) / sampleRate;
+  const coeff = 2 * Math.cos(omega);
+  let s0 = 0;
+  let s1 = 0;
+  let s2 = 0;
+  for (let i = 0; i < N; i++) {
+    s0 = samples[i] + coeff * s1 - s2;
+    s2 = s1;
+    s1 = s0;
+  }
+  return Math.max(0, (s1 * s1 + s2 * s2 - coeff * s1 * s2) / (N * N));
+}
+
+function detectBpmFromBuffer(audioBuffer) {
+  if (!audioBuffer || audioBuffer.duration < 1.8) {
+    return { bpm: null, alt: 'One-Shot (< 1.8 s)' };
+  }
+  const { samples, sampleRate } = extractMonoSlice(audioBuffer, 45, 8000);
+  const hop = Math.max(1, Math.round(sampleRate * 0.01)); // 10 ms Frames (~100 Hz)
+  const envRate = sampleRate / hop;
+  const frames = Math.floor(samples.length / hop);
+  if (frames < 120) return { bpm: null, alt: `${audioBuffer.duration.toFixed(1)} s` };
+
+  const env = new Float32Array(frames);
+  for (let f = 0; f < frames; f++) {
+    let sumSq = 0;
+    const base = f * hop;
+    for (let k = 0; k < hop; k++) {
+      const v = samples[base + k];
+      sumSq += v * v;
+    }
+    env[f] = Math.sqrt(sumSq / hop);
+  }
+
+  const flux = new Float32Array(frames);
+  for (let f = 1; f < frames; f++) {
+    flux[f] = Math.max(0, env[f] - env[f - 1]);
+  }
+  // Lokalen Durchschnitt abziehen, um klare Onsets hervorzuheben
+  const win = 8;
+  const cleanFlux = new Float32Array(frames);
+  for (let f = 0; f < frames; f++) {
+    let mean = 0;
+    let cnt = 0;
+    const lo = Math.max(0, f - win);
+    const hi = Math.min(frames - 1, f + win);
+    for (let j = lo; j <= hi; j++) { mean += flux[j]; cnt++; }
+    cleanFlux[f] = Math.max(0, flux[f] - (mean / Math.max(1, cnt)) * 1.15);
+  }
+
+  let bestBpm = 140;
+  let bestScore = -1;
+  for (let bpm = 70; bpm <= 220; bpm++) {
+    const lag = Math.round((60 * envRate) / bpm);
+    const lag2 = lag * 2;
+    if (lag < 2 || lag >= frames - 4) continue;
+    let s1 = 0;
+    let s2 = 0;
+    const lim = frames - lag;
+    for (let i = 0; i < lim; i++) {
+      s1 += cleanFlux[i] * cleanFlux[i + lag];
+    }
+    s1 /= lim;
+    if (lag2 < frames - 4) {
+      const lim2 = frames - lag2;
+      for (let i = 0; i < lim2; i++) {
+        s2 += cleanFlux[i] * cleanFlux[i + lag2];
+      }
+      s2 /= lim2;
+    }
+    // Leichter Bias zugunsten von 130–205 BPM bei gleichem Raster
+    const tekkBias = (bpm >= 130 && bpm <= 205) ? 1.06 : 1.0;
+    const score = (s1 + 0.35 * s2) * tekkBias;
+    if (score > bestScore) {
+      bestScore = score;
+      bestBpm = bpm;
+    }
+  }
+
+  let alt = `Länge: ${audioBuffer.duration.toFixed(1)} s`;
+  if (bestBpm < 115) alt = `Doubletime: ${bestBpm * 2} BPM`;
+  else if (bestBpm > 155) alt = `Halftime: ${Math.round(bestBpm / 2)} BPM`;
+
+  return { bpm: bestBpm, alt };
+}
+
+function detectKeyAndSubFromBuffer(audioBuffer) {
+  const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const CAMELOT_MAJ = ['8B', '3B', '10B', '5B', '12B', '7B', '2B', '9B', '4B', '11B', '6B', '1B'];
+  const CAMELOT_MIN = ['5A', '12A', '7A', '2A', '9A', '4A', '11A', '6A', '1A', '8A', '3A', '10A'];
+  const KS_MAJ = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+  const KS_MIN = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+
+  const { samples, sampleRate } = extractMonoSlice(audioBuffer, 16, 6000);
+  const chroma = new Float64Array(12);
+  for (let midi = 36; midi <= 83; midi++) {
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    chroma[midi % 12] += Math.sqrt(goertzelPower(samples, sampleRate, freq));
+  }
+
+  const correlate = (profile, shift) => {
+    let meanX = 0;
+    let meanY = 0;
+    for (let i = 0; i < 12; i++) {
+      meanX += chroma[(i + shift) % 12];
+      meanY += profile[i];
+    }
+    meanX /= 12;
+    meanY /= 12;
+    let num = 0;
+    let dx2 = 0;
+    let dy2 = 0;
+    for (let i = 0; i < 12; i++) {
+      const dx = chroma[(i + shift) % 12] - meanX;
+      const dy = profile[i] - meanY;
+      num += dx * dy;
+      dx2 += dx * dx;
+      dy2 += dy * dy;
+    }
+    const den = Math.sqrt(dx2 * dy2);
+    return den > 0 ? num / den : -1;
+  };
+
+  let bestKey = 'C Minor';
+  let bestCamelot = '5A';
+  let bestMode = 'minor';
+  let bestRoot = 0;
+  let bestCorr = -Infinity;
+
+  for (let root = 0; root < 12; root++) {
+    const cMaj = correlate(KS_MAJ, root);
+    if (cMaj > bestCorr) {
+      bestCorr = cMaj;
+      bestMode = 'major';
+      bestRoot = root;
+      bestKey = `${NOTE_NAMES[root]} Major`;
+      bestCamelot = CAMELOT_MAJ[root];
+    }
+    const cMin = correlate(KS_MIN, root);
+    if (cMin > bestCorr) {
+      bestCorr = cMin;
+      bestMode = 'minor';
+      bestRoot = root;
+      bestKey = `${NOTE_NAMES[root]} Minor`;
+      bestCamelot = CAMELOT_MIN[root];
+    }
+  }
+
+  // Sub-Kick Grundfrequenz (36–92 Hz in 0.5 Hz Schritten)
+  const subSlice = extractMonoSlice(audioBuffer, 10, 1000);
+  let bestSubHz = 48;
+  let bestSubPower = -1;
+  for (let hz = 36; hz <= 92; hz += 0.5) {
+    const pwr = goertzelPower(subSlice.samples, subSlice.sampleRate, hz);
+    if (pwr > bestSubPower) {
+      bestSubPower = pwr;
+      bestSubHz = hz;
+    }
+  }
+
+  const subHzRounded = Math.round(bestSubHz * 10) / 10;
+  const subNote = freqToNoteName(subHzRounded);
+  const labSubHz = Math.round(Math.max(38, Math.min(75, subHzRounded)));
+
+  return {
+    keyLabel: bestKey,
+    camelot: bestCamelot,
+    mode: bestMode,
+    rootName: NOTE_NAMES[bestRoot],
+    subHz: subHzRounded,
+    subNote,
+    labSubHz
+  };
+}
+
+async function analyzeAudioFile(file) {
+  if (!file) return;
+  const labelEl = document.getElementById('analyzer-file-label');
+  const statusEl = document.getElementById('analyzer-status-text');
+  const extraEl = document.getElementById('kf-extra-info');
+  const playBtn = document.getElementById('btn-kf-play');
+  const applyBtn = document.getElementById('btn-kf-apply');
+
+  stopAnalyzerPreview(true);
+  if (labelEl) labelEl.innerText = `⏳ ${file.name}`;
+  if (statusEl) statusEl.innerText = 'Analysiere Tempo, Tonart & Sub-Frequenz...';
+  if (playBtn) playBtn.disabled = true;
+  if (applyBtn) applyBtn.disabled = true;
+
+  try {
+    const arrBuf = await file.arrayBuffer();
+    const ctx = getAudioCtx();
+    const decoded = await ctx.decodeAudioData(arrBuf.slice(0));
+    analyzerState.buffer = decoded;
+    analyzerState.filename = file.name;
+
+    const bpmRes = detectBpmFromBuffer(decoded);
+    const keyRes = detectKeyAndSubFromBuffer(decoded);
+
+    let peak = 0;
+    const ch0 = decoded.getChannelData(0);
+    const step = Math.max(1, Math.floor(ch0.length / 20000));
+    for (let i = 0; i < ch0.length; i += step) {
+      const a = Math.abs(ch0[i]);
+      if (a > peak) peak = a;
+    }
+    const peakDb = peak > 0.0001 ? (20 * Math.log10(peak)).toFixed(1) : '-∞';
+
+    analyzerState.result = { ...bpmRes, ...keyRes, peakDb, duration: decoded.duration };
+
+    const bpmEl = document.getElementById('kf-out-bpm');
+    const bpmAltEl = document.getElementById('kf-out-bpm-alt');
+    const keyEl = document.getElementById('kf-out-key');
+    const camEl = document.getElementById('kf-out-camelot');
+    const subEl = document.getElementById('kf-out-sub');
+    const subNoteEl = document.getElementById('kf-out-sub-note');
+
+    if (bpmEl) bpmEl.innerText = bpmRes.bpm ? `${bpmRes.bpm}` : 'ONE-SHOT';
+    if (bpmAltEl) bpmAltEl.innerText = bpmRes.alt;
+    if (keyEl) keyEl.innerText = keyRes.keyLabel;
+    if (camEl) camEl.innerText = `Camelot: ${keyRes.camelot}`;
+    if (subEl) subEl.innerText = `${keyRes.subHz} Hz`;
+    if (subNoteEl) subNoteEl.innerText = `Note: ${keyRes.subNote}`;
+
+    if (labelEl) labelEl.innerText = `🎵 ${file.name}`;
+    if (statusEl) statusEl.innerText = `Fertig · ${decoded.duration.toFixed(1)} s · ${decoded.sampleRate} Hz`;
+    if (extraEl) extraEl.innerText = `Max Peak: ${peakDb} dBFS · Lab-Empfehlung: Sub ${keyRes.labSubHz} Hz`;
+
+    if (playBtn) playBtn.disabled = false;
+    if (applyBtn) applyBtn.disabled = false;
+    setStatus(`ANALYSE: ${bpmRes.bpm ? bpmRes.bpm + ' BPM · ' : ''}${keyRes.keyLabel} (${keyRes.subHz} Hz)`);
+  } catch (err) {
+    console.error('Analyzer error:', err);
+    if (labelEl) labelEl.innerText = '⚠️ Datei konnte nicht dekodiert werden';
+    if (statusEl) statusEl.innerText = err?.message || 'Bitte gültige .WAV oder .MP3 wählen';
+  }
+}
+
+function openAnalyzerFilePicker() {
+  document.getElementById('analyzer-file-input')?.click();
+}
+
+function handleAnalyzerFileInput(event) {
+  const file = event?.target?.files?.[0];
+  if (file) analyzeAudioFile(file);
+}
+
+function initAnalyzerDropzone() {
+  const dz = document.getElementById('analyzer-dropzone');
+  if (!dz) return;
+  dz.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dz.classList.add('drag-over');
+  });
+  dz.addEventListener('dragleave', () => {
+    dz.classList.remove('drag-over');
+  });
+  dz.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dz.classList.remove('drag-over');
+    const file = e.dataTransfer?.files?.[0];
+    if (file) analyzeAudioFile(file);
+  });
+}
+
+function stopAnalyzerPreview(silent = false) {
+  if (analyzerState.source) {
+    try { analyzerState.source.stop(); } catch (e) {}
+    try { analyzerState.source.disconnect(); } catch (e) {}
+    analyzerState.source = null;
+  }
+  analyzerState.playing = false;
+  const btn = document.getElementById('btn-kf-play');
+  if (btn) {
+    btn.className = 'btn btn-ghost';
+    btn.innerText = (typeof t === 'function') ? t('kf_btn_play') : '▶ Anhören';
+  }
+  if (!silent) setStatus('ANALYZER PREVIEW STOPPED');
+}
+
+async function toggleAnalyzerPreview() {
+  if (analyzerState.playing) {
+    stopAnalyzerPreview(false);
+    return;
+  }
+  if (!analyzerState.buffer) return;
+  const ctx = await ensureAudioReady();
+  const src = ctx.createBufferSource();
+  src.buffer = analyzerState.buffer;
+  src.connect(getMasterOut());
+  src.onended = () => {
+    if (analyzerState.source === src) stopAnalyzerPreview(true);
+  };
+  src.start(0);
+  analyzerState.source = src;
+  analyzerState.playing = true;
+  const btn = document.getElementById('btn-kf-play');
+  if (btn) {
+    btn.className = 'btn btn-cyan';
+    btn.innerText = (typeof t === 'function') ? t('kf_btn_stop') : '■ Stop';
+  }
+  setStatus(`PLAYING: ${analyzerState.filename}`);
+}
+
+function applyDetectedKeyToLab() {
+  const res = analyzerState.result;
+  if (!res) return;
+
+  setControlValue('end_hz', 'num-end', res.labSubHz);
+  setControlValue('up_end', 'num-up-end', res.labSubHz);
+  setControlValue('lab_end', 'num-lab-end', res.labSubHz);
+  setControlValue('bass_freq', 'num-bass-freq', res.labSubHz);
+
+  const scaleMap = {
+    'E Minor': 'phrygian',
+    'A Minor': 'aminor',
+    'F Minor': 'fminor',
+    'D Minor': 'dminor',
+    'G Minor': 'harmonic',
+    'C Minor': 'cminor',
+    'C Major': 'major'
+  };
+  const scaleSel = document.getElementById('melody_scale');
+  let scaleMsg = '';
+  if (scaleSel && scaleMap[res.keyLabel]) {
+    scaleSel.value = scaleMap[res.keyLabel];
+    buildMelodyNotes();
+    scaleMsg = ` + Tonart ${res.keyLabel}`;
+  }
+
+  let bpmMsg = '';
+  if (res.bpm) {
+    const usable = res.bpm < 115 ? res.bpm * 2 : res.bpm;
+    const clamped = Math.round(Math.max(130, Math.min(230, usable)));
+    setControlValue('bpm', 'num-bpm', clamped);
+    const hBpm = document.getElementById('header-bpm');
+    if (hBpm) hBpm.innerText = String(clamped);
+    setControlValue('drop_bpm', 'num-drop-bpm', clamped);
+    setControlValue('mel_bpm', 'num-mel-bpm', clamped);
+    updateMelodyDurationUI();
+    bpmMsg = ` + ${clamped} BPM`;
+  }
+
+  const extraEl = document.getElementById('kf-extra-info');
+  if (extraEl) extraEl.innerText = `✅ Übernommen: Kick/Bass ${res.labSubHz} Hz${bpmMsg}${scaleMsg}!`;
+  setStatus(`LAB GESTIMMT: ${res.labSubHz} Hz${bpmMsg}`);
+}
+
 applyVersionTags();
 initAllControlBindings();
 buildMelodyNotes();
@@ -2694,9 +3449,10 @@ updateMelodyDurationUI();
 renderSequencerUI();
 renderSampleLibrary();
 initFixNotesBox();
-initVoiceList();
 initOscilloscope();
 initLabKick();
+initAnalyzerDropzone();
 updateDownloadCounterUI();
 if (typeof initLanguage === 'function') initLanguage();
 loadSession();
+loadKickFromUrl();

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://anonymos6372.github.io/sventekk-lab/sitemap.xml
