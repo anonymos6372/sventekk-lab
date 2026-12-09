@@ -17,6 +17,7 @@
   <meta name="twitter:title" content="SVENTEKK Lab – Hardtekk &amp; Uptempo Sample Studio + BPM &amp; Key Finder">
   <meta name="twitter:description" content="Kostenloser Hardtekk &amp; Uptempo Kick-Generator, Drop-Builder, Melodie-MIDI-Export &amp; BPM/Tonart-Finder direkt im Browser.">
   <title>SVENTEKK // Hardtekk &amp; Uptempo Sample Studio + BPM &amp; Key Finder</title>
+  <link rel="icon" type="image/png" href="favicon-sventekk.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -174,79 +175,66 @@
        ===================================================================== -->
   <div class="app-shell">
 
-    <!-- ACCOUNT BAR -->
-    <div class="account-topbar">
-      <div class="user-info-group">
-        <div class="user-avatar" id="ui-avatar">?</div>
-        <div>
-          <div style="font-weight: 700; font-size: 0.92rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span id="ui-username">Verbinde Cloud...</span>
-            <span class="role-tag role-free" id="ui-role-badge">FREE</span>
-          </div>
-          <div class="timer-text" id="ui-reset-timer">Bitte anmelden für 5 Gratis-.WAV Exporte / 24h</div>
+    <!-- VEREINTE TOP-HEADER BAR (LOGO + MENÜ + ACCOUNT) -->
+    <nav class="mainbar" aria-label="Hauptnavigation">
+      <div class="mainbar-left">
+        <a href="index.html" class="mainbar-logo-link" title="Zurück zur Hauptseite">
+          <img src="logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
+        </a>
+        <div class="mainbar-links">
+          <a href="feedback.html" class="mainbar-link">Feedback</a>
+          <a href="kontakt.html" class="mainbar-link">Kontakt</a>
+          <a href="social-media.html" class="mainbar-link">SozialMedia</a>
+          <a href="discord.html" class="mainbar-link">Discord</a>
+          <a href="updates.html" class="mainbar-link">Updates</a>
         </div>
       </div>
 
-      <div class="user-info-group">
-        <div class="online-badge" id="ui-active-users-badge" title="Aktive Nutzer im Studio">
-          <span class="live-dot"></span>
-          <span id="ui-active-users">1</span> <span data-i18n="top_online">ONLINE</span>
+      <div class="mainbar-right">
+        <div class="mainbar-user">
+          <div class="user-avatar mainbar-avatar" id="ui-avatar">?</div>
+          <div class="mainbar-user-meta">
+            <div style="font-weight: 700; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+              <span id="ui-username">Cloud...</span>
+              <span class="role-tag role-free" id="ui-role-badge">FREE</span>
+            </div>
+            <div class="timer-text" id="ui-reset-timer" style="font-size: 0.7rem;">5 Gratis-.WAV / 24h</div>
+          </div>
         </div>
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" id="lang-btn-de" class="lang-btn active" onclick="setLanguage('de')">DE</button>
-          <button type="button" id="lang-btn-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
+
+        <div class="mainbar-controls">
+          <div class="online-badge" id="ui-active-users-badge" title="Aktive Nutzer im Studio">
+            <span class="live-dot"></span>
+            <span id="ui-active-users">1</span>
+          </div>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" id="lang-btn-de" class="lang-btn active" onclick="setLanguage('de')">DE</button>
+            <button type="button" id="lang-btn-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
+          </div>
+          <div class="chip orange" id="dev-download-counter-box" style="display: none;">
+            <span data-i18n="top_dev_exports">DEV:</span> <span id="wav-download-count">0</span>
+          </div>
+          <div class="credit-badge" id="ui-credits-badge" style="padding: 4px 9px; font-size: 0.74rem;">0 / 5 FREE</div>
+          <button type="button" id="btn-open-login" class="btn btn-cyan" style="padding: 6px 12px; font-size: 0.78rem;" onclick="openAuthModal('login')" data-i18n="top_login_btn">
+            Anmelden
+          </button>
+          <button type="button" id="btn-logout" class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.78rem; display: none;" onclick="logoutUser()" data-i18n="top_logout_btn">
+            Abmelden
+          </button>
         </div>
-        <div class="chip orange" id="dev-download-counter-box" style="display: none;">
-          <span data-i18n="top_dev_exports">DEV .WAV EXPORTE:</span> <span id="wav-download-count">0</span>
-        </div>
-        <div class="credit-badge" id="ui-credits-badge">0 / 5 FREE</div>
-        <button type="button" id="btn-open-login" class="btn btn-cyan" style="padding: 8px 14px; font-size: 0.8rem;" onclick="openAuthModal('login')" data-i18n="top_login_btn">
-          Anmelden / Registrieren
-        </button>
-        <button type="button" id="btn-logout" class="btn btn-ghost" style="padding: 8px 14px; font-size: 0.8rem; display: none;" onclick="logoutUser()" data-i18n="top_logout_btn">
-          Abmelden
-        </button>
       </div>
-    </div>
+    </nav>
 
     <!-- STUDIO HAUPTANSICHT -->
     <div id="studio-page-view">
 
-      <!-- STICKY NAVIGATION -->
-      <nav class="section-nav" aria-label="Seiten-Navigation">
-        <div class="section-nav-links">
-          <a class="nav-link" href="#sec-synth" data-i18n="nav_synth">Synth-Module</a>
-          <a class="nav-link" href="#sec-lab" data-i18n="nav_lab">Kick Lab</a>
-          <a class="nav-link" href="#sec-seq" data-i18n="nav_seq">Sequenzer</a>
-          <a class="nav-link" href="#sec-presets" data-i18n="nav_presets">Presets</a>
-          <a class="nav-link" href="#sec-feedback" data-i18n="nav_feedback">Feedback</a>
-        </div>
-        <div class="section-nav-actions">
-          <a href="korg-live.html" id="btn-view-korg" class="btn btn-purple" style="padding: 6px 12px; font-size: 0.78rem; text-decoration: none;">KORG LIVE</a>
-          <a href="https://discord.gg/jubxwavZa" target="_blank" rel="noopener noreferrer" class="btn btn-discord" style="padding: 6px 12px; font-size: 0.78rem; text-decoration: none;">Discord</a>
-        </div>
-      </nav>
-
-      <!-- HERO HEADER -->
+      <!-- HERO HEADER (KOMPAKT) -->
       <header class="hero-bar">
         <div>
-          <div class="pill-badge">
-            <span class="live-dot"></span> SVENTEKK AUDIO LAB
-            <span class="version-tag" id="header-version-badge">VERSION 0.7</span>
-            <span class="version-tag" style="color: var(--cyan);" data-i18n="hero_beginner_tag">FÜR ANFÄNGER</span>
-          </div>
-          <h1 data-i18n-html="hero_title_html">Hardtekk &amp; <span class="accent">Uptempo</span> Sample Studio</h1>
+          <h1 data-i18n-html="hero_title_html">Hardtekk &amp; Uptempo Sample Studio</h1>
           <p class="hero-desc" data-i18n="hero_desc">
-            Einsteigerfreundliche Synthesizer-Werkstatt speziell für Anfänger – bau dir eigene Hardtekk- &amp; Uptempo-Kicks, Basslines, Snares, Hat-Rolls und Rave-Melodien (mit ?-Erklärungen an jedem Regler).
+            Bau dir eigene Hardtekk- &amp; Uptempo-Kicks, Bässe, Snares und Loops per Echtzeit-Synthese – 100% Synthese, keine KI. Exportiere deine Sounds direkt als .WAV-Samples für FL Studio oder deine Korg Electribe 2 (mit ?-Hilfe an jedem Regler).
           </p>
-
-          <div class="studio-notice-box" data-i18n-html="hero_notice_html">
-            <strong>Wofür ist diese Website?</strong> Hier werden <strong>keine fertigen KI-Lieder</strong> generiert! Du baust dir hier per Echtzeit-Synthese eigene Kicks, Bässe, Snares, Melodie-Phrasen und komplette Pattern-Loops als <strong>.WAV-Samples</strong>, um sie danach auf deiner <strong>Korg Electribe 2</strong> oder in <strong>FL Studio</strong> zu arrangieren, zu schneiden und weiterzubearbeiten.
-          </div>
-
-          <div class="studio-notice-box" style="margin-top: 8px; border-color: rgba(255, 107, 0, 0.38);" data-i18n-html="hero_tester_notice_html">
-            <strong>Du willst Tester werden?</strong> Dann folge mir auf <a href="https://www.tiktok.com/@sventekk07" target="_blank" rel="noopener noreferrer" style="color: var(--cyan); font-weight: 700;">TikTok (@sventekk07)</a> und auf <a href="https://www.instagram.com/sventekk07/" target="_blank" rel="noopener noreferrer" style="color: var(--orange); font-weight: 700;">Instagram (@sventekk07)</a>!
-          </div>
         </div>
 
         <div class="studio-status-box">
@@ -259,108 +247,32 @@
             <span class="bpm-readout"><span id="header-bpm">180</span> BPM</span>
           </div>
           <canvas id="studio-scope" class="studio-scope" width="380" height="54" aria-label="Live Audio Oscilloscope"></canvas>
-          <div class="social-row">
-            <a class="nav-pill discord" href="https://discord.gg/jubxwavZa" target="_blank" rel="noopener noreferrer" data-i18n="hero_discord_pill">Discord Server</a>
-            <a class="nav-pill primary" href="https://soundcloud.com" target="_blank" rel="noopener noreferrer">SoundCloud</a>
-            <a class="nav-pill secondary" href="https://www.tiktok.com/@sventekk07" target="_blank" rel="noopener noreferrer">TikTok @sventekk07</a>
-            <a class="nav-pill secondary" href="https://www.instagram.com/sventekk07/" target="_blank" rel="noopener noreferrer">Insta @sventekk07</a>
-          </div>
         </div>
       </header>
 
-      <!-- NEU IN VERSION 0.7 -->
-      <details class="changelog-bar">
-        <summary class="changelog-head fold-summary">
-          <div class="changelog-title">
-            <span class="chip">UPDATE V 0.7</span>
-            <h2 data-i18n="cl_title">Neu in Version 0.7</h2>
-          </div>
-        </summary>
-        <div class="changelog-grid">
-          <div class="changelog-item purple">
-            <div class="changelog-item-title" data-i18n="cl_1_title">Drop &amp; Buildup Generator (4× Stems)</div>
-            <p data-i18n-html="cl_1_html">Komplette Übergänge mit <strong>SuperSaw-Riser, Snare-Roll, Fake-Drop &amp; Impact</strong> als Mix oder 4 taktgenaue Einzel-Stems (.WAV).</p>
-          </div>
-          <div class="changelog-item orange">
-            <div class="changelog-item-title" data-i18n="cl_2_title">BPM &amp; Tonart (Key) Finder</div>
-            <p data-i18n-html="cl_2_html">100% lokale Sofort-Analyse für eigene .WAV/.MP3 (<strong>BPM, Key/Camelot &amp; Sub-Hz</strong>) + 1-Klick-Abstimmung fürs Lab.</p>
-          </div>
-          <div class="changelog-item cyan">
-            <div class="changelog-item-title" data-i18n="cl_3_title">Melodie-Pro, Kick-Link &amp; Korg-Guide</div>
-            <p data-i18n-html="cl_3_html"><strong>8-Step Noten-Editor, eigene Melodie-BPM, Hoover/Dark Bell &amp; .MID-Export</strong>, teilbare Kick-Links sowie Setup-Anleitung in Korg Live.</p>
-          </div>
+      <!-- STUDIO TABS (AUFGERÄUMTE MODUL-ANSICHT) -->
+      <nav class="section-nav" aria-label="Studio-Tabs">
+        <div class="section-nav-links" role="tablist">
+          <button type="button" class="studio-tab-btn active" data-tab="kicks" onclick="switchStudioTab('kicks')">Kicks &amp; Kick Lab</button>
+          <button type="button" class="studio-tab-btn" data-tab="drums" onclick="switchStudioTab('drums')">Bass &amp; Drums</button>
+          <button type="button" class="studio-tab-btn" data-tab="melody" onclick="switchStudioTab('melody')">Melodie &amp; Drops</button>
+          <button type="button" class="studio-tab-btn" data-tab="tools" onclick="switchStudioTab('tools')">Sequenzer &amp; Tools</button>
+          <button type="button" class="studio-tab-btn" data-tab="all" onclick="switchStudioTab('all')">Alle</button>
         </div>
-      </details>
-
-      <!-- DISCORD COMMUNITY & BEWERBUNG (TESTER / CREATOR) -->
-      <section class="discord-banner" aria-label="Discord Community und Bewerbung">
-        <div class="discord-banner-head">
-          <div>
-            <div class="pill-badge discord-pill" data-i18n="dc_pill">DISCORD COMMUNITY &middot; SVENTEKK-LAB</div>
-            <h2 data-i18n="dc_title">Du willst Tester oder Creator werden?</h2>
-            <p class="discord-banner-sub" data-i18n-html="dc_sub_html">
-              Melde dich auf unserem <strong>SVENTEKK-Lab Discord</strong> an und bewirb dich direkt dort für deine Rolle – jede Bewerbung wird persönlich geprüft und freigeschaltet.
-            </p>
-          </div>
-          <a href="https://discord.gg/jubxwavZa" target="_blank" rel="noopener noreferrer" class="btn btn-discord discord-cta" data-i18n="dc_cta">
-            Auf Discord anmelden &amp; bewerben &rarr;
-          </a>
+        <div class="section-nav-actions">
+          <a href="fl-plugin.html" id="btn-view-fl-plugin" class="btn btn-orange" style="padding: 6px 12px; font-size: 0.78rem; text-decoration: none;">FL STUDIO PLUGIN</a>
+          <a href="korg-live.html" id="btn-view-korg" class="btn btn-purple" style="padding: 6px 12px; font-size: 0.78rem; text-decoration: none;">KORG LIVE</a>
         </div>
-        <details class="discord-more">
-          <summary class="fold-summary" data-i18n="dc_more">Was bringen Tester &amp; Creator?</summary>
-        <div class="discord-roles-grid">
-          <div class="discord-role-card tester">
-            <div class="discord-role-title" data-i18n="dc_tester_title">Beta Tester werden</div>
-            <p data-i18n-html="dc_tester_html">Unbegrenzte <strong>.WAV-Exporte</strong>, neue Synthesizer-Module &amp; Updates vorab testen. Auf Discord anmelden und direkt im Kanal <code>#tester-anmeldung</code> bewerben.</p>
-          </div>
-          <div class="discord-role-card creator">
-            <div class="discord-role-title" data-i18n="dc_creator_title">Creator werden</div>
-            <p data-i18n-html="dc_creator_html">Eigene Hardtekk-/Uptempo-Kicks, Presets, Tracks oder Content rund um SVENTEKK teilen. Auf Discord anmelden und direkt im Kanal <code>#creator-anmeldung</code> bewerben.</p>
-          </div>
-        </div>
-        </details>
-      </section>
-
-      <!-- FL STUDIO VST3 PLUGIN (NUR FÜR TESTER) -->
-      <section class="panel-box" id="tester-vst3-box" style="margin-bottom: 18px; border-color: rgba(0, 240, 255, 0.34);">
-        <div class="card-top">
-          <div>
-            <span class="chip" style="margin-bottom: 6px;" data-i18n="vst3_badge">EARLY ACCESS v0.1 · NUR FÜR TESTER · FL STUDIO VST3</span>
-            <h3 style="font-size: 1.08rem;" data-i18n="vst3_title">SVENTEKK Kick Builder Pro v0.1 (Early Access)</h3>
-          </div>
-          <span class="chip orange">EARLY ACCESS · WINDOWS VST3</span>
-        </div>
-        <p class="card-sub" data-i18n="vst3_sub">
-          Early-Access-Version (v0.1) unseres eigenen Uptempo &amp; Hardtekk VST3-Plugins direkt für FL Studio: 10 Punch- &amp; 10 Tail-Styles, Live-Wellenform, 6 Distortion-Modi, 3-Band EQ, OTT-Punch, Stereo-Width &amp; eigene Sounds reinziehen.
-        </p>
-
-        <div id="vst3-locked-view" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px; background: rgba(255, 107, 0, 0.08); border: 1px solid rgba(255, 107, 0, 0.28);">
-          <span style="font-size: 0.85rem; color: var(--text-dim);" data-i18n-html="vst3_locked_html">
-            🔒 Exklusiver Download nur für angemeldete <strong>Tester</strong> (und Creator/Entwickler).
-          </span>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <a href="https://discord.gg/jubxwavZa" target="_blank" rel="noopener noreferrer" class="btn btn-discord" data-i18n="vst3_btn_dc">Tester werden (Discord)</a>
-          </div>
-        </div>
-
-        <div id="vst3-unlocked-view" style="display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.34);">
-          <div style="font-size: 0.84rem; color: var(--text-dim);" data-i18n-html="vst3_unlocked_html">
-            ✅ <strong>Für deinen Tester-Account freigeschaltet!</strong> ZIP entpacken → <code>Install_VST3_Admin.bat</code> starten → in FL Studio scannen &amp; anmelden (alle 7 Tage 1× Internet-Check nötig).
-          </div>
-          <a href="SVENTEKK_KickBuilder_VST3.zip" download="SVENTEKK_KickBuilder_VST3.zip" class="btn btn-orange" data-i18n="vst3_btn_dl">
-            ⬇ VST3-Plugin herunterladen (.ZIP)
-          </a>
-        </div>
-      </section>
+      </nav>
 
       <!-- 01: SYNTH GENERATOREN -->
-      <div class="section-head">
-        <h2 class="section-title" id="sec-synth"><span class="section-num">01</span> <span data-i18n="sec_01">Multi-Genre Sound-Synthese Module</span></h2>
+      <div class="section-head" id="sec-synth-head">
+        <h2 class="section-title" id="sec-synth"><span class="section-num">01</span> <span id="active-tab-heading" data-i18n="sec_01">Multi-Genre Sound-Synthese Module</span></h2>
       </div>
 
-      <div class="modules-grid">
+      <div class="modules-grid" id="studio-modules-grid">
         <!-- Modul 1: Hardtekk & Rave Kick -->
-        <div class="synth-card" data-help-mod="mod_kick">
+        <div class="synth-card" data-tab-group="kicks" data-help-mod="mod_kick">
           <div>
             <div class="card-top">
               <h3 data-i18n="m1_title">Hardtekk &amp; Rave Kick</h3>
@@ -453,7 +365,7 @@
         </div>
 
         <!-- Modul 2: Uptempo Piep / Zaag Kick -->
-        <div class="synth-card orange-theme" data-help-mod="mod_uptempo">
+        <div class="synth-card orange-theme" data-tab-group="kicks" data-help-mod="mod_uptempo">
           <div>
             <div class="card-top">
               <h3 data-i18n="m2_title">Uptempo Piep / Zaag Kick</h3>
@@ -519,7 +431,7 @@
         </div>
 
         <!-- Modul 3: Sub & Rave Bass -->
-        <div class="synth-card" data-help-mod="mod_bass">
+        <div class="synth-card" data-tab-group="drums" data-help-mod="mod_bass">
           <div>
             <div class="card-top">
               <h3 data-i18n="m3_title">Sub &amp; Rave Bass</h3>
@@ -585,7 +497,7 @@
         </div>
 
         <!-- Modul 3B: Hardtekk Kick Lab (Distortion nur für Kicks) -->
-        <div class="synth-card lab-wide" id="sec-lab" data-help-mod="mod_lab" style="grid-column: span 3;">
+        <div class="synth-card lab-wide" id="sec-lab" data-tab-group="kicks" data-help-mod="mod_lab" style="grid-column: span 2;">
           <div>
             <div class="card-top">
               <h3 data-i18n="lab_title">Hardtekk Kick Lab (Distortion)</h3>
@@ -699,7 +611,7 @@
         </div>
 
         <!-- Modul 4: Snares, Claps & Hi-Hat Rolls -->
-        <div class="synth-card" data-help-mod="mod_snare">
+        <div class="synth-card" data-tab-group="drums" data-help-mod="mod_snare">
           <div>
             <div class="card-top">
               <h3 data-i18n="m4_title">Snares, Claps &amp; Hat-Rolls</h3>
@@ -784,7 +696,7 @@
         </div>
 
         <!-- Modul 5: Melodie Generator -->
-        <div class="synth-card purple-theme" data-help-mod="mod_melody">
+        <div class="synth-card purple-theme" data-tab-group="melody" data-help-mod="mod_melody">
           <div>
             <div class="card-top">
               <h3 data-i18n="m5_title">Melodie Generator</h3>
@@ -881,7 +793,7 @@
         </div>
 
         <!-- Modul 7: Drop & Buildup Generator -->
-        <div class="synth-card cyan-theme" data-help-mod="mod_drop">
+        <div class="synth-card cyan-theme" data-tab-group="melody" data-help-mod="mod_drop">
           <div>
             <div class="card-top">
               <h3 data-i18n="drop_title">Drop &amp; Buildup Generator</h3>
@@ -969,7 +881,7 @@
         </div>
 
         <!-- Modul 8: BPM, Tonart & Kick-Key Finder -->
-        <div class="synth-card orange-theme" data-help-mod="mod_analyzer" id="sec-keyfinder">
+        <div class="synth-card orange-theme" data-tab-group="tools" data-help-mod="mod_analyzer" id="sec-keyfinder" style="grid-column: span 2;">
           <div>
             <div class="card-top">
               <h3 data-i18n="kf_title">BPM &amp; Tonart (Key) Finder</h3>
@@ -1011,6 +923,7 @@
       </div>
 
       <!-- 02: LIVE STEP SEQUENZER -->
+      <div data-tab-group="tools">
       <div class="section-head">
         <h2 class="section-title" id="sec-seq"><span class="section-num">02</span> <span data-i18n="sec_02">16-Step Live Groovebox &amp; Kompletter Loop-Export</span></h2>
       </div>
@@ -1119,65 +1032,6 @@
       </div>
 
       </details>
-
-      <!-- 05: FEEDBACK & FIX-NOTIZBLOCK -->
-      <div class="section-head">
-        <h2 class="section-title" id="sec-feedback"><span class="section-num">05</span> <span data-i18n="sec_06">Feedback &amp; Offene Fixes</span></h2>
-        <span class="chip" id="feedback-version-chip">V 0.7</span>
-      </div>
-
-      <div class="modules-grid">
-        <div class="panel-box" id="dev-fix-notes-card" style="display: none;">
-          <div class="card-top">
-            <h3 data-i18n="fix_title">Offene Fixes &amp; Bug-Notizen</h3>
-            <span class="chip orange" data-i18n="fix_badge">NUR ENTWICKLER</span>
-          </div>
-          <p class="card-sub" data-i18n="fix_sub">Schreib hier alles rein, was noch gefixt oder geändert werden muss – bleibt automatisch im Browser gespeichert.</p>
-
-          <div class="form-field">
-            <label data-i18n="fix_label">NOCH ZU FIXEN / ÄNDERN</label>
-            <textarea id="dev-fix-notes" rows="6" placeholder="z.B.&#10;- Zaag-Kick noch schärfer machen&#10;- Snare-Clap Release testen&#10;- Sequenzer-Preset für 220 BPM"></textarea>
-          </div>
-
-          <div class="actions">
-            <button type="button" class="btn btn-orange" onclick="saveFixNotes()" data-i18n="fix_save">Notizen speichern</button>
-            <button type="button" class="btn btn-ghost" onclick="clearFixNotes()" data-i18n="seq_clear">Leeren</button>
-          </div>
-          <div id="fix-notes-status" class="feedback-status"></div>
-        </div>
-
-        <div class="panel-box" style="grid-column: span 2;">
-          <div class="card-top">
-            <h3 data-i18n="fb_title">Feedback &amp; Ideen-Kasten</h3>
-            <span class="chip">CLOUD</span>
-          </div>
-          <p class="card-sub" data-i18n="fb_sub">
-            Wie knallt der Sound? Schreib deine Meinung, Bug-Meldungen oder Wünsche direkt ins Studio:
-          </p>
-
-          <div class="form-field">
-            <label data-i18n="fb_rating">BEWERTUNG</label>
-            <div class="rating-row" id="rating-buttons">
-              <button type="button" class="rate-btn" data-rate="1" onclick="selectRating(1)">1 ★</button>
-              <button type="button" class="rate-btn" data-rate="2" onclick="selectRating(2)">2 ★</button>
-              <button type="button" class="rate-btn" data-rate="3" onclick="selectRating(3)">3 ★</button>
-              <button type="button" class="rate-btn" data-rate="4" onclick="selectRating(4)">4 ★</button>
-              <button type="button" class="rate-btn active" data-rate="5" onclick="selectRating(5)" data-i18n="fb_5star">5 ★ Abriss!</button>
-            </div>
-          </div>
-
-          <div class="form-field">
-            <label data-i18n="fb_label">DEIN FEEDBACK / WUNSCH-FEATURE</label>
-            <textarea id="feedback-message" rows="3" maxlength="500" placeholder="z.B. Geiler Kick! Bau noch einen Rumble-Effekt oder mehr Presets ein..." data-i18n-placeholder="fb_ph"></textarea>
-          </div>
-
-          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-            <button type="button" id="btn-send-feedback" class="btn btn-cyan" style="max-width: 240px;" onclick="submitFeedback()" data-i18n="fb_send">Feedback absenden</button>
-            <span class="timer-text" id="feedback-user-hint">Wird gesendet als: Gast</span>
-          </div>
-
-          <div id="feedback-status" class="feedback-status"></div>
-        </div>
       </div>
 
       <!-- ADMIN / ENTWICKLER PANEL -->
@@ -1258,7 +1112,7 @@
       </div>
 
       <footer>
-        SVENTEKK Audio Lab &middot; <strong id="footer-version-text">Version 0.7</strong> &middot; <span data-i18n="footer_suffix">Modular Web Audio Synthesizer (Keine KI-Songs)</span>
+        SVENTEKK Audio Lab &middot; <strong id="footer-version-text">Version 0.8</strong> &middot; <span data-i18n="footer_suffix">Modular Web Audio Synthesizer (Keine KI-Songs)</span>
       </footer>
 
     </div>
@@ -1268,7 +1122,22 @@
   <div class="studio-watermark" aria-hidden="true">SVENTEKK</div>
 
   <!-- SKRIPTE IN KLARER REIHENFOLGE -->
-  <script src="cloud.js?v=0.75"></script>
-  <script src="audio.js?v=0.75"></script>
+  <script src="cloud.js?v=0.80"></script>
+  <script src="audio.js?v=0.83"></script>
+  <script>
+    function switchStudioTab(tab) {
+      document.querySelectorAll('.studio-tab-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+      });
+      document.querySelectorAll('[data-tab-group]').forEach(function (el) {
+        var group = el.getAttribute('data-tab-group');
+        el.style.display = (tab === 'all' || group === tab) ? '' : 'none';
+      });
+      if (typeof window.refreshVisibleModuleWaves === 'function') {
+        requestAnimationFrame(window.refreshVisibleModuleWaves);
+      }
+    }
+    switchStudioTab('kicks');
+  </script>
 </body>
 </html>

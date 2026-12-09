@@ -1,7 +1,7 @@
 /* =========================================================================
    1. KONSTANTEN, SPRACHE (DE / EN) & STATUSVARIABLEN
    ========================================================================= */
-const APP_VERSION = '0.7';
+const APP_VERSION = '0.8';
 
 const SUPABASE_URL = 'https://zrdturntjcdvazyrrskk.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpyZHR1cm50amNkdmF6eXJyc2trIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0Njc2NTEsImV4cCI6MjExMTA0MzY1MX0.-mhnNpMM096PZeo-Xxf0zrjycnCyP0V9sKLjMExIofI';
@@ -162,21 +162,21 @@ const I18N = {
 
     hero_beginner_tag: 'FÜR ANFÄNGER',
     hero_title_html: 'Hardtekk &amp; <span class="accent">Uptempo</span> Sample Studio',
-    hero_desc: 'Einsteigerfreundliche Synthesizer-Werkstatt speziell für Anfänger – bau dir eigene Hardtekk- & Uptempo-Kicks, Basslines, Snares, Hat-Rolls und Rave-Melodien (mit ?-Erklärungen an jedem Regler).',
-    hero_notice_html: '<strong>Wofür ist diese Website?</strong> Hier werden <strong>keine fertigen KI-Lieder</strong> generiert! Du baust dir hier per Echtzeit-Synthese eigene Kicks, Bässe, Snares, Melodie-Phrasen und komplette Pattern-Loops als <strong>.WAV-Samples</strong>, um sie danach auf deiner <strong>Korg Electribe 2</strong> oder in <strong>FL Studio</strong> zu arrangieren, zu schneiden und weiterzubearbeiten.',
+    hero_desc: 'Bau dir eigene Hardtekk- & Uptempo-Kicks, Bässe, Snares und Loops per Echtzeit-Synthese – 100% Synthese, keine KI. Exportiere deine Sounds direkt als .WAV-Samples für FL Studio oder deine Korg Electribe 2 (mit ?-Hilfe an jedem Regler).',
+    hero_notice_html: '<strong>100% Synthese, keine KI:</strong> Exportiere deine Samples direkt für <strong>FL Studio</strong> oder deine <strong>Korg Electribe 2</strong>.',
     hero_tester_notice_html: '<strong>Du willst Tester werden?</strong> Dann folge mir auf <a href="https://www.tiktok.com/@sventekk07" target="_blank" rel="noopener noreferrer" style="color: var(--cyan); font-weight: 700;">TikTok (@sventekk07)</a> und auf <a href="https://www.instagram.com/sventekk07/" target="_blank" rel="noopener noreferrer" style="color: var(--orange); font-weight: 700;">Instagram (@sventekk07)</a>!',
     hero_status_right: 'KEINE KI · 100% SYNTHESE',
     hero_status_ready: 'BEREIT ZUM SCHRAUBEN',
     hero_discord_pill: 'Discord Server',
 
-    cl_title: 'Neu in Version 0.7',
+    cl_title: 'Neu in Version 0.8',
     cl_korg_btn: 'Korg Live öffnen →',
-    cl_1_title: 'Drop &amp; Buildup Generator (4× Stems)',
-    cl_1_html: 'Komplette Übergänge mit <strong>SuperSaw-Riser, Snare-Roll, Fake-Drop &amp; Impact</strong> als Mix oder 4 taktgenaue Einzel-Stems (.WAV).',
-    cl_2_title: 'BPM &amp; Tonart (Key) Finder',
-    cl_2_html: '100% lokale Sofort-Analyse für eigene .WAV/.MP3 (<strong>BPM, Key/Camelot &amp; Sub-Hz</strong>) + 1-Klick-Abstimmung fürs Lab.',
-    cl_3_title: 'Melodie-Pro, Kick-Link &amp; Korg-Guide',
-    cl_3_html: '<strong>8-Step Noten-Editor, eigene Melodie-BPM, Hoover/Dark Bell &amp; .MID-Export</strong>, teilbare Kick-Links sowie Setup-Anleitung in Korg Live.',
+    cl_1_title: 'Dark-Chrome Frosted Glass &amp; Studio-Tabs',
+    cl_1_html: 'Komplett neues <strong>Dark-Chrome Rauchglas-Design</strong>, neues Korg-Electribe-Logo, vereinte Mainbar und aufgeräumte <strong>Studio-Tabs</strong> statt Regler-Wand.',
+    cl_2_title: 'Echte Wellenform in jedem Modul',
+    cl_2_html: 'Jedes Synth-Modul zeigt jetzt live seine <strong>eigene Offline-Wellenform</strong> (inkl. Clipping-Anzeige in Orange) — einzeln ein- und ausblendbar.',
+    cl_3_title: 'Eigene Unterseiten &amp; 60-FPS Performance',
+    cl_3_html: 'Eigene Seiten für <strong>Feedback + Bug-Report, Kontakt, SozialMedia, Discord, Updates &amp; FL Studio Plugin</strong> sowie GPU-optimiertes Scrollen &amp; Lazy-Rendering.',
 
     dc_pill: 'DISCORD COMMUNITY · SVENTEKK-LAB',
     dc_title: 'Du willst Tester oder Creator werden?',
@@ -187,9 +187,9 @@ const I18N = {
     dc_creator_title: 'Creator werden',
     dc_creator_html: 'Eigene Hardtekk-/Uptempo-Kicks, Presets, Tracks oder Content rund um SVENTEKK teilen. Auf Discord anmelden und direkt im Kanal <code>#creator-anmeldung</code> bewerben.',
 
-    vst3_badge: 'EARLY ACCESS v0.1 · NUR FÜR TESTER · FL STUDIO VST3',
-    vst3_title: 'SVENTEKK Kick Builder Pro v0.1 (Early Access)',
-    vst3_sub: 'Early-Access-Version (v0.1) unseres eigenen Uptempo & Hardtekk VST3-Plugins direkt für FL Studio: 10 Punch- & 10 Tail-Styles, Live-Wellenform, 6 Distortion-Modi, 3-Band EQ, OTT-Punch, Stereo-Width & eigene Sounds reinziehen.',
+    vst3_badge: 'EARLY ACCESS v0.2 · NUR FÜR TESTER · FL STUDIO VST3',
+    vst3_title: 'SVENTEKK Kick Builder Pro v0.2 (Early Access)',
+    vst3_sub: 'Early-Access-Version (v0.2) unseres eigenen Uptempo & Hardtekk VST3-Plugins direkt für FL Studio: NEU mit eingebautem FL-Studio Helfer-Chatbot (FL BOT), 10 Punch- & 10 Tail-Styles, Live-Wellenform, 6 Distortion-Modi, 3-Band EQ, OTT-Punch & Drag & Drop.',
     vst3_locked_html: '🔒 Exklusiver Download nur für angemeldete <strong>Tester</strong> (und Creator/Entwickler).',
     vst3_btn_code: 'Tester-Code eingeben',
     vst3_btn_dc: 'Tester werden (Discord)',
@@ -499,21 +499,21 @@ const I18N = {
 
     hero_beginner_tag: 'BEGINNER FRIENDLY',
     hero_title_html: 'Hardtekk &amp; <span class="accent">Uptempo</span> Sample Studio',
-    hero_desc: 'Beginner-friendly synthesizer workshop built for newcomers – create your own Hardtekk & Uptempo kicks, basslines, snares, hat rolls and rave melodies (with ? help on every knob).',
-    hero_notice_html: '<strong>What is this website for?</strong> No AI-generated songs here! You synthesize your own kicks, basses, snares, melody phrases and full pattern loops as <strong>.WAV samples</strong> to arrange, chop and process on your <strong>Korg Electribe 2</strong> or in <strong>FL Studio</strong>.',
+    hero_desc: 'Synthesize your own Hardtekk & Uptempo kicks, basses, snares and loops in real time – 100% synthesis, no AI. Export your sounds straight as .WAV samples for FL Studio or your Korg Electribe 2 (with ? help on every knob).',
+    hero_notice_html: '<strong>100% synthesis, no AI:</strong> Export your samples straight for <strong>FL Studio</strong> or your <strong>Korg Electribe 2</strong>.',
     hero_tester_notice_html: '<strong>Want to become a tester?</strong> Follow me on <a href="https://www.tiktok.com/@sventekk07" target="_blank" rel="noopener noreferrer" style="color: var(--cyan); font-weight: 700;">TikTok (@sventekk07)</a> and <a href="https://www.instagram.com/sventekk07/" target="_blank" rel="noopener noreferrer" style="color: var(--orange); font-weight: 700;">Instagram (@sventekk07)</a>!',
     hero_status_right: 'NO AI · 100% SYNTHESIS',
     hero_status_ready: 'READY TO SYNTHESIZE',
     hero_discord_pill: 'Discord Server',
 
-    cl_title: 'New in Version 0.7',
+    cl_title: 'New in Version 0.8',
     cl_korg_btn: 'Open Korg Live →',
-    cl_1_title: 'Drop &amp; Buildup Generator (4× Stems)',
-    cl_1_html: 'Complete transitions with <strong>SuperSaw riser, snare roll, fake drop &amp; impact</strong> as full mix or 4 synced stems (.WAV).',
-    cl_2_title: 'BPM &amp; Key (Camelot) Finder',
-    cl_2_html: '100% local instant analysis for your own .WAV/.MP3 (<strong>BPM, Key/Camelot &amp; Sub-Hz</strong>) + 1-click tuning for the Lab.',
-    cl_3_title: 'Melody Pro, Kick Link &amp; Korg Guide',
-    cl_3_html: '<strong>8-step note editor, dedicated Melody BPM, Hoover/Dark Bell &amp; .MID export</strong>, shareable kick links plus setup guide in Korg Live.',
+    cl_1_title: 'Dark-Chrome Frosted Glass &amp; Studio Tabs',
+    cl_1_html: 'Brand-new <strong>Dark-Chrome smoked glass UI</strong>, custom Korg Electribe logo, unified mainbar and clean <strong>Studio Tabs</strong> for instant workflow.',
+    cl_2_title: 'Real Waveform Preview in Every Module',
+    cl_2_html: 'Every synth module now renders its <strong>own live offline waveform</strong> (with orange hard-clipping highlights) — toggleable per module.',
+    cl_3_title: 'Dedicated Pages &amp; 60-FPS Performance',
+    cl_3_html: 'Dedicated pages for <strong>Feedback + Bug Reports, Contact, Social Media, Discord, Updates &amp; FL Studio Plugin</strong> plus GPU-optimized scrolling &amp; lazy rendering.',
 
     dc_pill: 'DISCORD COMMUNITY · SVENTEKK-LAB',
     dc_title: 'Want to become a Tester or Creator?',
@@ -524,9 +524,9 @@ const I18N = {
     dc_creator_title: 'Become a Creator',
     dc_creator_html: 'Share your own Hardtekk/Uptempo kicks, presets, tracks or SVENTEKK content. Join Discord and apply in <code>#creator-anmeldung</code>.',
 
-    vst3_badge: 'EARLY ACCESS v0.1 · TESTERS ONLY · FL STUDIO VST3',
-    vst3_title: 'SVENTEKK Kick Builder Pro v0.1 (Early Access)',
-    vst3_sub: 'Early Access version (v0.1) of our own Uptempo & Hardtekk VST3 plugin directly for FL Studio: 10 Punch & 10 Tail styles, live waveform, 6 distortion modes, 3-band EQ, OTT punch, stereo width & custom sound import.',
+    vst3_badge: 'EARLY ACCESS v0.2 · TESTERS ONLY · FL STUDIO VST3',
+    vst3_title: 'SVENTEKK Kick Builder Pro v0.2 (Early Access)',
+    vst3_sub: 'Early Access version (v0.2) of our own Uptempo & Hardtekk VST3 plugin directly for FL Studio: NEW built-in FL Studio Helper Chatbot (FL BOT), 10 Punch & 10 Tail styles, live waveform, 6 distortion modes, 3-band EQ, OTT punch & drag & drop.',
     vst3_locked_html: '🔒 Exclusive download for logged-in <strong>Testers</strong> (and Creators/Developers) only.',
     vst3_btn_code: 'Enter Tester Code',
     vst3_btn_dc: 'Become a Tester (Discord)',
@@ -1347,6 +1347,8 @@ function jumpToFeedbackFromLimit() {
   if (msgEl) {
     msgEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => msgEl.focus(), 300);
+  } else {
+    window.location.href = 'feedback.html';
   }
 }
 
@@ -1613,7 +1615,17 @@ function updateAccountUI() {
   const adminPanel = document.getElementById('admin-panel');
   const fbUserHint = document.getElementById('feedback-user-hint');
 
-  if (!avatarEl) return;
+  if (!avatarEl) {
+    const vst3Locked = document.getElementById('vst3-locked-view');
+    const vst3Unlocked = document.getElementById('vst3-unlocked-view');
+    if (vst3Locked || vst3Unlocked) {
+      const role = currentUser ? getEffectiveRole(currentUser) : 'free';
+      const isVst3Unlocked = Boolean(currentUser) && ((role === 'entwickler') || Boolean(currentUser.plugin_unlocked));
+      if (vst3Locked) vst3Locked.style.display = isVst3Unlocked ? 'none' : 'flex';
+      if (vst3Unlocked) vst3Unlocked.style.display = isVst3Unlocked ? 'flex' : 'none';
+    }
+    return;
+  }
 
   if (!currentUser) {
     avatarEl.innerText = '?';

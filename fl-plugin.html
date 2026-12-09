@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>FL Studio Plugin (VST3) – SVENTEKK Lab</title>
+  <link rel="icon" type="image/png" href="favicon-sventekk.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- MAINBAR -->
+    <nav class="mainbar" aria-label="Hauptnavigation">
+      <div class="mainbar-left">
+        <a href="index.html" class="mainbar-logo-link" title="Zurück zur Hauptseite">
+          <img src="logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
+        </a>
+        <div class="mainbar-links">
+          <a href="feedback.html" class="mainbar-link">Feedback</a>
+          <a href="kontakt.html" class="mainbar-link">Kontakt</a>
+          <a href="social-media.html" class="mainbar-link">SozialMedia</a>
+          <a href="discord.html" class="mainbar-link">Discord</a>
+          <a href="updates.html" class="mainbar-link">Updates</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- FL STUDIO VST3 PLUGIN (NUR FÜR TESTER) -->
+    <section class="subpage-card" id="tester-vst3-box" style="border-color: rgba(0, 240, 255, 0.34);">
+      <div class="card-top">
+        <div>
+          <span class="chip" style="margin-bottom: 6px;" data-i18n="vst3_badge">EARLY ACCESS v0.2 · NUR FÜR TESTER · FL STUDIO VST3</span>
+          <h1 style="margin-top: 4px;" data-i18n="vst3_title">SVENTEKK Kick Builder Pro v0.2 (Early Access)</h1>
+        </div>
+        <span class="chip orange">EARLY ACCESS · WINDOWS VST3</span>
+      </div>
+      <p class="card-sub" data-i18n="vst3_sub" style="margin-bottom: 16px;">
+        Early-Access-Version (v0.2) unseres eigenen Uptempo &amp; Hardtekk VST3-Plugins direkt für FL Studio: NEU im Website-Rauchglas-Design mit Echtzeit-Oszilloskop, Sub-Mono-Check, 0-dB Safety-Clipper &amp; integriertem FL-Bot (Early Beta, noch in Entwicklung) inkl. 3D-Tasten Live-Guide mit Auto-Weiter, 10 Punch- &amp; 10 Tail-Styles, 6 Distortion-Modi, 3-Band EQ, OTT-Punch &amp; Drag &amp; Drop.
+      </p>
+
+      <div id="vst3-locked-view" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 10px; background: rgba(255, 107, 0, 0.08); border: 1px solid rgba(255, 107, 0, 0.28);">
+        <span style="font-size: 0.86rem; color: var(--text-dim);" data-i18n-html="vst3_locked_html">
+          🔒 Exklusiver Download nur für angemeldete <strong>Tester</strong> (und Creator/Entwickler). Bitte melde dich zuerst auf der Hauptseite mit deinem SVENTEKK-Account an.
+        </span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <a href="index.html" class="btn btn-cyan" style="text-decoration: none;">Auf Hauptseite anmelden</a>
+          <a href="https://discord.gg/jubxwavZa" target="_blank" rel="noopener noreferrer" class="btn btn-discord" style="text-decoration: none;" data-i18n="vst3_btn_dc">Tester werden (Discord)</a>
+        </div>
+      </div>
+
+      <div id="vst3-unlocked-view" style="display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 10px; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.34);">
+        <div style="font-size: 0.86rem; color: var(--text-dim);" data-i18n-html="vst3_unlocked_html">
+          ✅ <strong>Für deinen Tester-Account freigeschaltet!</strong> ZIP entpacken → <code>Install_VST3_Admin.bat</code> starten → in FL Studio scannen &amp; anmelden (alle 7 Tage 1× Internet-Check nötig).
+        </div>
+        <a href="SVENTEKK_KickBuilder_VST3.zip" download="SVENTEKK_KickBuilder_VST3.zip" class="btn btn-orange" style="text-decoration: none;" data-i18n="vst3_btn_dl">
+          ⬇ VST3-Plugin herunterladen (.ZIP)
+        </a>
+      </div>
+
+      <div class="subpage-grid" style="margin-top: 22px;">
+        <div class="subpage-tile">
+          <span class="pill-badge" style="align-self: flex-start;">SCHRITT 1</span>
+          <strong style="font-size: 1rem;">ZIP entpacken &amp; installieren</strong>
+          <span style="color: var(--text-dim); font-size: 0.85rem;">Rechtsklick auf <code>Install_VST3_Admin.bat</code> &rarr; <strong>Als Administrator ausführen</strong>.</span>
+        </div>
+        <div class="subpage-tile">
+          <span class="pill-badge" style="align-self: flex-start;">SCHRITT 2</span>
+          <strong style="font-size: 1rem;">In FL Studio scannen</strong>
+          <span style="color: var(--text-dim); font-size: 0.85rem;">In FL Studio auf <strong>Options &rarr; Manage plugins &rarr; Find installed plugins</strong> klicken.</span>
+        </div>
+        <div class="subpage-tile">
+          <span class="pill-badge" style="align-self: flex-start;">SCHRITT 3</span>
+          <strong style="font-size: 1rem;">Einloggen &amp; Kicks bauen</strong>
+          <span style="color: var(--text-dim); font-size: 0.85rem;">Im Plugin mit deinem SVENTEKK-Account anmelden und direkt loslegen.</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px;">
+        <a href="index.html" class="btn btn-ghost" style="text-decoration: none;">&larr; Zurück zum Studio</a>
+      </div>
+    </section>
+  </div>
+
+  <script src="cloud.js?v=0.76"></script>
+  <script>
+    if (typeof loadSession === 'function') loadSession();
+  </script>
+</body>
+</html>

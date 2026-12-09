@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Feedback &amp; Bug melden – SVENTEKK Lab</title>
+  <link rel="icon" type="image/png" href="favicon-sventekk.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- MAINBAR (MIT BUG-MELDEOPTION AUF DER FEEDBACK-SEITE) -->
+    <nav class="mainbar" aria-label="Hauptnavigation">
+      <div class="mainbar-left">
+        <a href="index.html" class="mainbar-logo-link" title="Zurück zur Hauptseite">
+          <img src="logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
+        </a>
+        <div class="mainbar-links">
+          <a href="feedback.html" class="mainbar-link active">Feedback</a>
+          <a href="#bug-melden" class="mainbar-link" style="color: #ff8547; border-color: rgba(255, 85, 0, 0.42); background: rgba(255, 85, 0, 0.14);">Bug melden</a>
+          <a href="kontakt.html" class="mainbar-link">Kontakt</a>
+          <a href="social-media.html" class="mainbar-link">SozialMedia</a>
+          <a href="discord.html" class="mainbar-link">Discord</a>
+          <a href="updates.html" class="mainbar-link">Updates</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- FEEDBACK-BEREICH -->
+    <section class="subpage-card" id="feedback-box">
+      <div class="pill-badge" style="margin-bottom: 10px;">SVENTEKK FEEDBACK</div>
+      <h1 style="font-size: 1.7rem; margin-bottom: 8px;">Dein Feedback zum SVENTEKK Lab &amp; VST3-Plugin</h1>
+      <p style="color: var(--text-dim); font-size: 0.94rem; max-width: 680px;">
+        Wie knallt der Sound? Schreib deine Meinung, Feature-Wünsche oder Ideen für neue Kick-Styles und Presets direkt hier rein:
+      </p>
+
+      <form id="subpage-feedback-form" style="margin-top: 20px; display: flex; flex-direction: column; gap: 14px; max-width: 640px;">
+        <div class="form-field">
+          <label for="fb-name">DEIN NAME / PRODUCER-TAG</label>
+          <input type="text" id="fb-name" maxlength="40" placeholder="z.B. sventekk07" required>
+        </div>
+
+        <div class="form-field">
+          <label>BEWERTUNG</label>
+          <div class="rating-row" id="sub-rating-buttons">
+            <button type="button" class="rate-btn" data-rate="1">1 ★</button>
+            <button type="button" class="rate-btn" data-rate="2">2 ★</button>
+            <button type="button" class="rate-btn" data-rate="3">3 ★</button>
+            <button type="button" class="rate-btn" data-rate="4">4 ★</button>
+            <button type="button" class="rate-btn active" data-rate="5">5 ★ Abriss!</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="fb-category">BEREICH</label>
+          <select id="fb-category" style="width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.9rem;">
+            <option value="Web-Lab Feature">Web-Lab Feature / Idee</option>
+            <option value="VST3 Plugin">VST3-Plugin / FL Studio</option>
+            <option value="Sound & Presets">Sound &amp; neue Presets</option>
+            <option value="Design & Bedienung">Design &amp; Bedienung</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="fb-message">DEIN FEEDBACK / WUNSCH-FEATURE</label>
+          <textarea id="fb-message" rows="4" maxlength="1000" placeholder="Beschreibe kurz deine Idee oder dein Feedback..." required style="width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.9rem; resize: vertical;"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+          <button type="submit" class="btn btn-cyan">Feedback absenden</button>
+          <a href="index.html" class="btn btn-ghost" style="text-decoration: none;">&larr; Zurück zum Studio</a>
+        </div>
+        <div id="fb-confirm" style="font-size: 0.86rem; color: var(--cyan); min-height: 20px;"></div>
+      </form>
+    </section>
+
+    <!-- BUG-MELDEOPTION -->
+    <section class="subpage-card" id="bug-melden" style="border-color: rgba(255, 85, 0, 0.42);">
+      <div class="pill-badge" style="margin-bottom: 10px; color: #ff8547; border-color: rgba(255, 85, 0, 0.45);">BUG MELDEN</div>
+      <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Fehler oder Bug melden</h2>
+      <p style="color: var(--text-dim); font-size: 0.92rem; max-width: 680px;">
+        Etwas funktioniert nicht richtig, ein Export bricht ab oder im VST3-Plugin hängt etwas? Melde den Bug hier — so können wir ihn direkt fixen!
+      </p>
+
+      <form id="subpage-bug-form" style="margin-top: 18px; display: flex; flex-direction: column; gap: 14px; max-width: 640px;">
+        <div class="form-field">
+          <label for="bug-name">DEIN NAME / PRODUCER-TAG</label>
+          <input type="text" id="bug-name" maxlength="40" placeholder="z.B. sventekk07" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+          <div class="form-field">
+            <label for="bug-area">WO TRITT DER BUG AUF?</label>
+            <select id="bug-area" style="width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.9rem;">
+              <option value="Web-Lab (Browser)">Web-Lab (Browser)</option>
+              <option value="VST3-Plugin (FL Studio)">VST3-Plugin (FL Studio)</option>
+              <option value="WAV / MIDI Export">WAV / MIDI Export</option>
+              <option value="Login / Account / Chat">Login / Account / Chat</option>
+              <option value="Korg Live / Audio">Korg Live / Audio</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="bug-severity">SCHWEREGRAD</label>
+            <select id="bug-severity" style="width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.9rem;">
+              <option value="Klein (Optik / Hinweis)">Klein (Optik / Hinweis)</option>
+              <option value="Mittel (Funktion gestört)" selected>Mittel (Funktion gestört)</option>
+              <option value="Kritisch (Absturz / blockiert)">Kritisch (Absturz / blockiert)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="bug-steps">WAS IST PASSIERT &amp; WIE KANN MAN ES NACHSTELLEN?</label>
+          <textarea id="bug-steps" rows="4" maxlength="1000" placeholder="z.B. 1. Kick-Style Piep ausgewählt -> 2. Auf WAV Export geklickt -> 3. Fehlermeldung..." required style="width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.9rem; resize: vertical;"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+          <button type="submit" class="btn btn-orange">Bug-Meldung absenden</button>
+          <a href="https://discord.gg/jubxwavZa" target="_blank" rel="noopener noreferrer" class="btn btn-discord" style="text-decoration: none;">Direkt im Discord melden</a>
+        </div>
+        <div id="bug-confirm" style="font-size: 0.86rem; color: #ff8547; min-height: 20px;"></div>
+      </form>
+    </section>
+  </div>
+
+  <script src="cloud.js?v=0.80"></script>
+  <script>
+    if (typeof loadSession === 'function') loadSession();
+
+    var selectedRating = 5;
+    document.querySelectorAll('#sub-rating-buttons .rate-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        selectedRating = Number(btn.getAttribute('data-rate')) || 5;
+        document.querySelectorAll('#sub-rating-buttons .rate-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+    });
+
+    async function sendToStudioFeedbackCloud(username, rating, message) {
+      const token = (typeof getValidAccessToken === 'function') ? await getValidAccessToken() : null;
+      const res = await fetch(SUPABASE_URL + '/rest/v1/studio_feedback', {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': 'Bearer ' + (token || SUPABASE_ANON_KEY),
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          username: username || (typeof currentUser !== 'undefined' && currentUser ? currentUser.username : 'Gast'),
+          rating: rating,
+          message: message,
+          app_version: 'V ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '0.8'),
+          created_at: new Date().toISOString()
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+    }
+
+    document.getElementById('subpage-feedback-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var name = document.getElementById('fb-name').value.trim();
+      var cat = document.getElementById('fb-category').value;
+      var msg = document.getElementById('fb-message').value.trim();
+      var confirmEl = document.getElementById('fb-confirm');
+      var fullMsg = '[FEEDBACK | ' + cat + '] ' + msg;
+      confirmEl.textContent = 'Sende Feedback in die Cloud...';
+      try {
+        await sendToStudioFeedbackCloud(name, selectedRating, fullMsg);
+        confirmEl.innerHTML = '✅ Danke! Dein Feedback wurde direkt ins <strong>SVENTEKK Admin-Panel</strong> gesendet.';
+        this.reset();
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullMsg).catch(function () {});
+        }
+        confirmEl.innerHTML = 'Konnte gerade nicht direkt senden — Text wurde kopiert, poste ihn gern auf unserem <a href="https://discord.gg/jubxwavZa" target="_blank" rel="noopener noreferrer" style="color:#c7d2fe;text-decoration:underline;">Discord</a>.';
+      }
+    });
+
+    document.getElementById('subpage-bug-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var name = document.getElementById('bug-name').value.trim();
+      var area = document.getElementById('bug-area').value;
+      var sev = document.getElementById('bug-severity').value;
+      var steps = document.getElementById('bug-steps').value.trim();
+      var confirmEl = document.getElementById('bug-confirm');
+      var report = '[BUG | ' + sev + ' | ' + area + '] ' + steps;
+      confirmEl.textContent = 'Sende Bug-Report...';
+      try {
+        await sendToStudioFeedbackCloud(name, 1, report);
+        confirmEl.innerHTML = '✅ Bug-Report direkt ins <strong>SVENTEKK Admin-Panel</strong> gesendet! Danke fürs Melden.';
+        this.reset();
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(report).catch(function () {});
+        }
+        confirmEl.innerHTML = 'Bug-Report in die Zwischenablage kopiert — poste ihn direkt auf unserem <a href="https://discord.gg/jubxwavZa" target="_blank" rel="noopener noreferrer" style="color:#c7d2fe;text-decoration:underline;">Discord</a>.';
+      }
+    });
+  </script>
+</body>
+</html>

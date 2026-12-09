@@ -2068,59 +2068,431 @@ function clearFixNotes() {
 /* =========================================================================
    7. LIVE-OSZILLOSKOP, PRESET-SNAP
    ========================================================================= */
-function initOscilloscope() {
-  const canvas = document.getElementById('studio-scope');
-  if (!canvas) return;
+function drawLabStyleWaveformData(canvas, data) {
+  const c2 = canvas.getContext('2d');
+  if (!c2 || !data || !data.length) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  c2.fillStyle = '#07070b';
+  c2.fillRect(0, 0, w, h);
+  c2.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  c2.lineWidth = 1;
+  c2.beginPath();
+  c2.moveTo(0, h / 2);
+  c2.lineTo(w, h / 2);
+  c2.stroke();
+
+  const step = 2;
+  const cols = Math.floor(w / step);
+  const chunk = Math.max(1, Math.floor(data.length / cols));
+  c2.lineWidth = 0.9;
+  for (let col = 0; col < cols; col++) {
+    let mn = 0;
+    let mx = 0;
+    const start = col * chunk;
+    for (let i = 0; i < chunk && start + i < data.length; i++) {
+      const v = data[start + i];
+      if (v < mn) mn = v;
+      if (v > mx) mx = v;
+    }
+    const x = col * step + 0.5;
+    const hot = Math.max(Math.abs(mn), Math.abs(mx)) > 0.82;
+    c2.strokeStyle = hot ? '#ff8c52' : '#00f0ff';
+    c2.beginPath();
+    c2.moveTo(x, h / 2 - mx * (h * 0.41));
+    c2.lineTo(x, h / 2 - mn * (h * 0.41));
+    c2.stroke();
+  }
+}
+
+function buildFallbackWaveBuffer(modId, numSamples) {
+  const out = new Float32Array(numSamples);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const detNoise = (i) => {
+    const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+    return (x - Math.floor(x)) * 2 - 1;
+  };
+  if (modId === 'mod_drop' && typeof getDropParams === 'function') {
+    const p = getDropParams();
+    const riserAmt = clamp(p.riser ?? 0.9, 0, 1.2);
+    const rollAmt = clamp(p.roll ?? 1.0, 0, 1.2);
+    const gapFrac = p.gapBeats > 0 ? clamp(p.gapBeats * 0.07, 0.05, 0.16) : 0;
+    const dropPoint = 0.72;
+    const gapStart = dropPoint - gapFrac;
+    for (let i = 0; i < numSamples; i++) {
+      const tNorm = i / numSamples;
+      if (tNorm < gapStart) {
+        const prog = tNorm / Math.max(0.01, gapStart);
+        const riser = Math.sin(tNorm * 2 * Math.PI * (24 + prog * 110)) * prog * 0.55 * riserAmt;
+        const rollRate = prog > 0.5 ? 32 : 16;
+        const rollEnv = Math.exp(-((tNorm * rollRate) % 1) * 6.0);
+        const roll = detNoise(i) * rollEnv * prog * 0.5 * rollAmt;
+        out[i] = clamp(riser + roll, -1, 1);
+      } else if (tNorm < dropPoint) {
+        out[i] = 0;
+      } else {
+        const dt = (tNorm - dropPoint) / (1 - dropPoint);
+        const impEnv = Math.exp(-dt * 2.8) * clamp(p.impact ?? 1.0, 0.3, 1.3);
+        out[i] = clamp(Math.tanh(Math.sin(dt * 2 * Math.PI * 36) * (2.6 + (p.drive || 6) * 0.35)) * impEnv, -1, 1);
+      }
+    }
+    return out;
+  }
+  if (modId === 'mod_melody') {
+    for (let i = 0; i < numSamples; i++) {
+      const tNorm = i / numSamples;
+      const step = Math.floor(tNorm * 8);
+      const local = (tNorm * 8) - step;
+      const env = Math.exp(-local * 3.4);
+      const pitchMul = 1.0 + ((step * 3) % 5) * 0.25;
+      const s = Math.sin(tNorm * 2 * Math.PI * 45 * pitchMul) * 0.65 + (2 * ((tNorm * 45 * pitchMul) % 1) - 1) * 0.35;
+      out[i] = clamp(s * env, -1, 1);
+    }
+    return out;
+  }
+  for (let i = 0; i < numSamples; i++) {
+    const tNorm = i / numSamples;
+    const env = Math.sin(tNorm * Math.PI);
+    out[i] = Math.sin(tNorm * 2 * Math.PI * 32) * env * 0.65;
+  }
+  return out;
+}
+
+const moduleWaveSeqMap = new WeakMap();
+
+async function updateModuleWaveForCard(card) {
+  if (!card) return;
+  const modId = card.getAttribute('data-help-mod') || '';
+  if (modId === 'mod_lab') {
+    if (typeof drawLabPreview === 'function') drawLabPreview();
+    return;
+  }
+  const cv = card.querySelector('.module-wave-canvas');
+  if (!cv) return;
+
+  const mySeq = (moduleWaveSeqMap.get(card) || 0) + 1;
+  moduleWaveSeqMap.set(card, mySeq);
+
+  try {
+    if (typeof OfflineAudioContext !== 'undefined') {
+      const sr = 24000;
+      let dur = 0.4;
+      let renderFn = null;
+
+      if (modId === 'mod_kick' && typeof getHardtekkParams === 'function' && typeof triggerKick === 'function') {
+        const p = getHardtekkParams();
+        dur = Math.max(0.12, Math.min(1.2, (p.duration || 0.38) + 0.04));
+        renderFn = (off) => triggerKick(off, off.destination, p, 0);
+      } else if (modId === 'mod_uptempo' && typeof getUptempoParams === 'function' && typeof triggerUptempoKick === 'function') {
+        const p = getUptempoParams();
+        dur = Math.max(0.1, Math.min(1.0, (p.duration || 0.28) + 0.04));
+        renderFn = (off) => triggerUptempoKick(off, off.destination, p, 0);
+      } else if (modId === 'mod_bass' && typeof getBassParams === 'function' && typeof triggerBass === 'function') {
+        const p = getBassParams();
+        dur = Math.max(0.15, Math.min(1.2, (p.duration || 0.48) + 0.04));
+        renderFn = (off) => triggerBass(off, off.destination, p, 0);
+      } else if (modId === 'mod_snare' && typeof getSnareParams === 'function' && typeof triggerSnare === 'function') {
+        const p = getSnareParams();
+        dur = Math.max(0.08, Math.min(0.8, (p.duration || 0.22) + 0.04));
+        renderFn = (off) => triggerSnare(off, off.destination, p, 0);
+      } else if (modId === 'mod_melody' && typeof getActiveMelodyFrequencies === 'function' && typeof triggerLeadNote === 'function') {
+        const bpm = typeof getMelodyBpm === 'function' ? getMelodyBpm() : 180;
+        const stepSec = (60 / bpm) / 2;
+        const gate = parseFloat(document.getElementById('melody_gate')?.value || 1.0);
+        const rel = typeof getMelodyPreset === 'function' ? (getMelodyPreset().release || 0.2) : 0.2;
+        const notes = getActiveMelodyFrequencies().slice(0, 8);
+        dur = Math.max(0.4, Math.min(2.8, notes.length * stepSec + rel + 0.2));
+        renderFn = (off) => {
+          const chain = typeof createEchoChain === 'function' ? createEchoChain(off, off.destination, stepSec) : { input: off.destination };
+          notes.forEach((f, idx) => {
+            if (f > 0) triggerLeadNote(off, chain.input, f, stepSec * gate, idx * stepSec);
+          });
+        };
+      }
+
+      if (renderFn) {
+        const off = new OfflineAudioContext(1, Math.ceil(sr * dur), sr);
+        renderFn(off);
+        const buf = await off.startRendering();
+        if (moduleWaveSeqMap.get(card) !== mySeq) return;
+        drawLabStyleWaveformData(cv, buf.getChannelData(0));
+        return;
+      }
+    }
+  } catch (e) {}
+
+  if (moduleWaveSeqMap.get(card) !== mySeq) return;
+  drawLabStyleWaveformData(cv, buildFallbackWaveBuffer(modId, 2400));
+}
+
+function initModuleWaveforms() {
+  const cards = document.querySelectorAll('.synth-card');
+  cards.forEach((card, idx) => {
+    const modId = card.getAttribute('data-help-mod') || '';
+
+    // Beim Hardtekk Kick Lab gibt es #lab-scope schon unten -> nur den Ausblenden-Button daneben setzen!
+    if (modId === 'mod_lab') {
+      const labScope = card.querySelector('#lab-scope');
+      if (labScope && !card.querySelector('.module-wave-toggle')) {
+        const prevLabel = labScope.previousElementSibling;
+        const headRow = document.createElement('div');
+        headRow.className = 'module-wave-head';
+
+        const lbl = document.createElement('span');
+        lbl.className = 'lab-pill-label';
+        lbl.style.margin = '0';
+        lbl.textContent = prevLabel ? prevLabel.textContent : 'Kick-Wellenform (Vorschau, orange = hartes Clipping)';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'module-wave-toggle active';
+        toggleBtn.setAttribute('aria-expanded', 'true');
+        toggleBtn.textContent = 'Ausblenden';
+
+        headRow.appendChild(lbl);
+        headRow.appendChild(toggleBtn);
+        if (prevLabel) prevLabel.replaceWith(headRow);
+        else labScope.parentNode.insertBefore(headRow, labScope);
+
+        toggleBtn.addEventListener('click', () => {
+          const open = labScope.style.display === 'none';
+          labScope.style.display = open ? 'block' : 'none';
+          toggleBtn.classList.toggle('active', open);
+          toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          toggleBtn.textContent = open ? 'Ausblenden' : 'Wellenform anzeigen';
+          if (open && typeof drawLabPreview === 'function') drawLabPreview();
+        });
+      }
+      return;
+    }
+
+    if (card.querySelector('.module-wave-wrap')) return;
+    const actionsEl = card.querySelector('.actions');
+    const contentDiv = card.firstElementChild;
+    const targetParent = (contentDiv && contentDiv !== actionsEl) ? contentDiv : card;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'module-wave-wrap';
+
+    const headRow = document.createElement('div');
+    headRow.className = 'module-wave-head';
+
+    const lbl = document.createElement('span');
+    lbl.className = 'lab-pill-label';
+    lbl.style.margin = '0';
+    lbl.textContent = 'Wellenform (Vorschau, orange = hartes Clipping)';
+
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'module-wave-toggle active';
+    toggleBtn.setAttribute('aria-expanded', 'true');
+    toggleBtn.textContent = 'Ausblenden';
+
+    headRow.appendChild(lbl);
+    headRow.appendChild(toggleBtn);
+
+    const cv = document.createElement('canvas');
+    cv.className = 'lab-scope module-wave-canvas';
+    cv.width = 720;
+    cv.height = 96;
+    cv.setAttribute('aria-label', 'Wellenform Vorschau Modul ' + (idx + 1));
+
+    wrap.appendChild(headRow);
+    wrap.appendChild(cv);
+
+    if (targetParent === card && actionsEl) {
+      card.insertBefore(wrap, actionsEl);
+    } else {
+      targetParent.appendChild(wrap);
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      const open = cv.style.display === 'none';
+      cv.style.display = open ? 'block' : 'none';
+      toggleBtn.classList.toggle('active', open);
+      toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggleBtn.textContent = open ? 'Ausblenden' : 'Wellenform anzeigen';
+      if (open) updateModuleWaveForCard(card);
+    });
+
+    let debounceTimer = null;
+    const scheduleRefresh = () => {
+      if (cv.style.display === 'none' || card.offsetParent === null) return;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => updateModuleWaveForCard(card), 65);
+    };
+
+    card.addEventListener('input', scheduleRefresh);
+    card.addEventListener('change', scheduleRefresh);
+    card.addEventListener('click', (e) => {
+      if (e.target && e.target.closest('button') && !e.target.closest('.module-wave-toggle')) {
+        setTimeout(() => {
+          card.querySelectorAll('input[type="range"]').forEach(updateSliderFill);
+          scheduleRefresh();
+        }, 35);
+      }
+    });
+
+    // Lazy-Render: nur aktuell sichtbare Karten direkt beim Start berechnen!
+    if (card.offsetParent !== null) {
+      updateModuleWaveForCard(card);
+    }
+  });
+}
+
+window.refreshVisibleModuleWaves = function () {
+  document.querySelectorAll('.synth-card').forEach((card) => {
+    const cv = card.querySelector('.module-wave-canvas');
+    if (card.offsetParent !== null && (!cv || cv.style.display !== 'none')) {
+      card.querySelectorAll('input[type="range"]').forEach(updateSliderFill);
+      updateModuleWaveForCard(card);
+    }
+  });
+};
+
+function drawWaveformOnCanvas(canvas, data, peak, running) {
   const ctx2d = canvas.getContext('2d');
   if (!ctx2d) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx2d.fillStyle = '#07070b';
+  ctx2d.fillRect(0, 0, w, h);
 
-  function drawScope() {
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx2d.fillStyle = '#07070b';
-    ctx2d.fillRect(0, 0, w, h);
+  ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx2d.lineWidth = 1;
+  ctx2d.beginPath();
+  ctx2d.moveTo(0, h / 2);
+  ctx2d.lineTo(w, h / 2);
+  ctx2d.stroke();
 
-    // Dezente Mittellinie
-    ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx2d.lineWidth = 1;
+  if (running && data) {
+    const grad = ctx2d.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, '#00f0ff');
+    grad.addColorStop(0.55, peak > 0.72 ? '#ff5500' : '#00f0ff');
+    grad.addColorStop(1, '#a855f7');
+
+    ctx2d.strokeStyle = grad;
+    ctx2d.lineWidth = peak > 0.04 ? 2.2 : 1.4;
+    ctx2d.beginPath();
+
+    const sliceW = w / data.length;
+    for (let i = 0; i < data.length; i++) {
+      const v = (data[i] - 128) / 128;
+      const y = (h / 2) + v * (h * 0.44);
+      const x = i * sliceW;
+      if (i === 0) ctx2d.moveTo(x, y);
+      else ctx2d.lineTo(x, y);
+    }
+    ctx2d.stroke();
+  } else {
+    ctx2d.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+    ctx2d.lineWidth = 1.5;
     ctx2d.beginPath();
     ctx2d.moveTo(0, h / 2);
     ctx2d.lineTo(w, h / 2);
     ctx2d.stroke();
+  }
+}
 
-    if (masterAnalyser && scopeData && audioCtx && audioCtx.state === 'running') {
+function updateSliderFill(el) {
+  if (!el) return;
+  const min = parseFloat(el.min || '0');
+  const max = parseFloat(el.max || '100');
+  const val = parseFloat(el.value || '0');
+  const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+  el.style.setProperty('--slider-pct', pct.toFixed(1) + '%');
+}
+
+function initSliderProgressFills() {
+  const sliders = document.querySelectorAll('input[type="range"]');
+  sliders.forEach((s) => {
+    updateSliderFill(s);
+    s.addEventListener('input', () => updateSliderFill(s), { passive: true });
+    s.addEventListener('change', () => updateSliderFill(s), { passive: true });
+  });
+}
+
+function initDawShortcuts() {
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+
+    if (e.code === 'Space') {
+      if (tag === 'button') return;
+      e.preventDefault();
+      if (typeof toggleSequencer === 'function') toggleSequencer();
+      return;
+    }
+    const key = (e.key || '').toLowerCase();
+    if (key === 'k' && typeof playHardtekkKick === 'function') playHardtekkKick();
+    else if (key === 'u' && typeof playUptempoKick === 'function') playUptempoKick();
+    else if (key === 'l' && typeof playLabKick === 'function') playLabKick();
+    else if (key === 'b' && typeof playBass === 'function') playBass();
+    else if (key === 's' && typeof playSnare === 'function') playSnare();
+  });
+}
+
+function initOscilloscope() {
+  initModuleWaveforms();
+  initSliderProgressFills();
+  initDawShortcuts();
+  const mainCanvas = document.getElementById('studio-scope');
+  const statusBox = document.querySelector('.studio-status-box');
+  let silentFrames = 0;
+  let drewIdleOnce = false;
+  let lastGlowActive = false;
+
+  function drawScope() {
+    if (document.hidden) {
+      setTimeout(() => requestAnimationFrame(drawScope), 250);
+      return;
+    }
+
+    let peak = 0;
+    const running = Boolean(masterAnalyser && scopeData && audioCtx && audioCtx.state === 'running');
+    if (running) {
       masterAnalyser.getByteTimeDomainData(scopeData);
-      let peak = 0;
       for (let i = 0; i < scopeData.length; i++) {
         const amp = Math.abs((scopeData[i] - 128) / 128);
         if (amp > peak) peak = amp;
       }
+    }
 
-      const grad = ctx2d.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, '#00f0ff');
-      grad.addColorStop(0.55, peak > 0.72 ? '#ff5500' : '#00f0ff');
-      grad.addColorStop(1, '#a855f7');
-
-      ctx2d.strokeStyle = grad;
-      ctx2d.lineWidth = peak > 0.04 ? 2.2 : 1.4;
-      ctx2d.beginPath();
-
-      const sliceW = w / scopeData.length;
-      for (let i = 0; i < scopeData.length; i++) {
-        const v = (scopeData[i] - 128) / 128;
-        const y = (h / 2) + v * (h * 0.44);
-        const x = i * sliceW;
-        if (i === 0) ctx2d.moveTo(x, y);
-        else ctx2d.lineTo(x, y);
-      }
-      ctx2d.stroke();
+    if (peak > 0.002) {
+      silentFrames = 0;
+      drewIdleOnce = false;
     } else {
-      ctx2d.strokeStyle = 'rgba(0, 240, 255, 0.45)';
-      ctx2d.lineWidth = 1.5;
-      ctx2d.beginPath();
-      ctx2d.moveTo(0, h / 2);
-      ctx2d.lineTo(w, h / 2);
-      ctx2d.stroke();
+      silentFrames++;
+    }
+
+    if (statusBox) {
+      if (peak > 0.05) {
+        const glowAlpha = Math.min(0.65, peak * 0.72).toFixed(2);
+        const spread = Math.round(8 + peak * 18);
+        const rgb = peak > 0.72 ? '255, 85, 0' : '0, 240, 255';
+        statusBox.style.borderColor = `rgba(${rgb}, ${glowAlpha})`;
+        statusBox.style.boxShadow = `0 0 ${spread}px rgba(${rgb}, ${(peak * 0.35).toFixed(2)})`;
+        lastGlowActive = true;
+      } else if (lastGlowActive) {
+        statusBox.style.borderColor = '';
+        statusBox.style.boxShadow = '';
+        lastGlowActive = false;
+      }
+    }
+
+    // Im Ruhezustand nur 1x die Nulllinie zeichnen und auf ~6 FPS drosseln (0% Idle-CPU/GPU!)
+    if (!running || silentFrames > 35) {
+      if (!drewIdleOnce && mainCanvas) {
+        drawWaveformOnCanvas(mainCanvas, scopeData, 0, false);
+        drewIdleOnce = true;
+      }
+      setTimeout(() => requestAnimationFrame(drawScope), 160);
+      return;
+    }
+
+    if (mainCanvas) {
+      drawWaveformOnCanvas(mainCanvas, scopeData, peak, running);
     }
 
     requestAnimationFrame(drawScope);
@@ -2438,34 +2810,7 @@ async function drawLabPreview() {
     if (mySeq !== labPreviewSeq) return;
 
     const data = buffer.getChannelData(0);
-    const w = canvas.width;
-    const h = canvas.height;
-    c2.fillStyle = '#07070b';
-    c2.fillRect(0, 0, w, h);
-    c2.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    c2.lineWidth = 1;
-    c2.beginPath();
-    c2.moveTo(0, h / 2);
-    c2.lineTo(w, h / 2);
-    c2.stroke();
-
-    const chunk = Math.max(1, Math.floor(data.length / w));
-    for (let x = 0; x < w; x++) {
-      let mn = 0;
-      let mx = 0;
-      const start = x * chunk;
-      for (let i = 0; i < chunk && start + i < data.length; i++) {
-        const v = data[start + i];
-        if (v < mn) mn = v;
-        if (v > mx) mx = v;
-      }
-      const hot = Math.max(Math.abs(mn), Math.abs(mx)) > 0.8;
-      c2.strokeStyle = hot ? '#ff8c52' : '#00f0ff';
-      c2.beginPath();
-      c2.moveTo(x + 0.5, h / 2 - mx * (h * 0.46));
-      c2.lineTo(x + 0.5, h / 2 - mn * (h * 0.46));
-      c2.stroke();
-    }
+    drawLabStyleWaveformData(canvas, data);
   } catch (e) {}
 }
 
