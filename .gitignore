@@ -1,0 +1,7 @@
+# Lokales Archiv, grosse Videos & geheime Dev-Skripte NIE auf GitHub hochladen
+_dev_und_archiv/
+downloads/SVENTEKK_KickBuilder_VST3/
+*.mp4
+*.log
+.DS_Store
+Thumbs.db

@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>FL Studio Plugin (VST3) – SVENTEKK Lab</title>
-  <link rel="icon" type="image/png" href="favicon-sventekk.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="assets/favicon-sventekk.png">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div class="app-shell">
@@ -13,7 +13,7 @@
     <nav class="mainbar" aria-label="Hauptnavigation">
       <div class="mainbar-left">
         <a href="index.html" class="mainbar-logo-link" title="Zurück zur Hauptseite">
-          <img src="logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
+          <img src="assets/logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
         </a>
         <div class="mainbar-links">
           <a href="feedback.html" class="mainbar-link">Feedback</a>
@@ -29,13 +29,13 @@
     <section class="subpage-card" id="tester-vst3-box" style="border-color: rgba(0, 240, 255, 0.34);">
       <div class="card-top">
         <div>
-          <span class="chip" style="margin-bottom: 6px;" data-i18n="vst3_badge">EARLY ACCESS v0.2 · NUR FÜR TESTER · FL STUDIO VST3</span>
-          <h1 style="margin-top: 4px;" data-i18n="vst3_title">SVENTEKK Kick Builder Pro v0.2 (Early Access)</h1>
+          <span class="chip" style="margin-bottom: 6px;" data-i18n="vst3_badge">EARLY ACCESS v0.3 · NUR FÜR TESTER · FL STUDIO VST3</span>
+          <h1 style="margin-top: 4px;" data-i18n="vst3_title">SVENTEKK Kick Builder Pro v0.3 (Early Access)</h1>
         </div>
         <span class="chip orange">EARLY ACCESS · WINDOWS VST3</span>
       </div>
       <p class="card-sub" data-i18n="vst3_sub" style="margin-bottom: 16px;">
-        Early-Access-Version (v0.2) unseres eigenen Uptempo &amp; Hardtekk VST3-Plugins direkt für FL Studio: NEU im Website-Rauchglas-Design mit Echtzeit-Oszilloskop, Sub-Mono-Check, 0-dB Safety-Clipper &amp; integriertem FL-Bot (Early Beta, noch in Entwicklung) inkl. 3D-Tasten Live-Guide mit Auto-Weiter, 10 Punch- &amp; 10 Tail-Styles, 6 Distortion-Modi, 3-Band EQ, OTT-Punch &amp; Drag &amp; Drop.
+        Early-Access-Version (v0.3) unseres eigenen Uptempo &amp; Hardtekk VST3-Plugins direkt für FL Studio: NEU mit komplettem <strong>CHOP &amp; STUTTER Modul</strong> inkl. Offline-<strong>KI-Stimmen-Trennung</strong> (<code>KI NUR STIMME</code>), FL-Studio Playlist-Sync (<code>FL SYNC</code>), <code>RUSH</code>, <code>TAPE STOP</code>, <code>ARP</code>, <code>OCTAVE</code>, <code>PHONE</code>/<code>CRUSH</code>/<code>PAN</code>/<code>WIDE</code> FX, 7 Presets, Live-Mixer-Aufnahme &amp; 1-Klick Drag &amp; Drop — plus 10 Punch- &amp; 10 Tail-Styles, 6 Distortion-Modi, 3-Band EQ, OTT-Punch &amp; FL-Bot.
       </p>
 
       <div id="vst3-locked-view" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 10px; background: rgba(255, 107, 0, 0.08); border: 1px solid rgba(255, 107, 0, 0.28);">
@@ -52,7 +52,7 @@
         <div style="font-size: 0.86rem; color: var(--text-dim);" data-i18n-html="vst3_unlocked_html">
           ✅ <strong>Für deinen Tester-Account freigeschaltet!</strong> ZIP entpacken → <code>Install_VST3_Admin.bat</code> starten → in FL Studio scannen &amp; anmelden (alle 7 Tage 1× Internet-Check nötig).
         </div>
-        <a href="SVENTEKK_KickBuilder_VST3.zip" download="SVENTEKK_KickBuilder_VST3.zip" class="btn btn-orange" style="text-decoration: none;" data-i18n="vst3_btn_dl">
+        <a href="downloads/SVENTEKK_KickBuilder_VST3.zip" download="SVENTEKK_KickBuilder_VST3.zip" class="btn btn-orange" style="text-decoration: none;" data-i18n="vst3_btn_dl">
           ⬇ VST3-Plugin herunterladen (.ZIP)
         </a>
       </div>
@@ -81,7 +81,7 @@
     </section>
   </div>
 
-  <script src="cloud.js?v=0.76"></script>
+  <script src="js/cloud.js?v=0.9"></script>
   <script>
     if (typeof loadSession === 'function') loadSession();
   </script>

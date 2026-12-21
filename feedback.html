@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>Feedback &amp; Bug melden – SVENTEKK Lab</title>
-  <link rel="icon" type="image/png" href="favicon-sventekk.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="assets/favicon-sventekk.png">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div class="app-shell">
@@ -13,7 +13,7 @@
     <nav class="mainbar" aria-label="Hauptnavigation">
       <div class="mainbar-left">
         <a href="index.html" class="mainbar-logo-link" title="Zurück zur Hauptseite">
-          <img src="logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
+          <img src="assets/logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
         </a>
         <div class="mainbar-links">
           <a href="feedback.html" class="mainbar-link active">Feedback</a>
@@ -124,7 +124,7 @@
     </section>
   </div>
 
-  <script src="cloud.js?v=0.80"></script>
+  <script src="js/cloud.js?v=0.90"></script>
   <script>
     if (typeof loadSession === 'function') loadSession();
 
@@ -150,7 +150,7 @@
           username: username || (typeof currentUser !== 'undefined' && currentUser ? currentUser.username : 'Gast'),
           rating: rating,
           message: message,
-          app_version: 'V ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '0.8'),
+          app_version: 'V ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '0.9'),
           created_at: new Date().toISOString()
         })
       });

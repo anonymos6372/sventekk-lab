@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>Updates – SVENTEKK Lab</title>
-  <link rel="icon" type="image/png" href="favicon-sventekk.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="assets/favicon-sventekk.png">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div class="app-shell">
@@ -13,7 +13,7 @@
     <nav class="mainbar" aria-label="Hauptnavigation">
       <div class="mainbar-left">
         <a href="index.html" class="mainbar-logo-link" title="Zurück zur Hauptseite">
-          <img src="logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
+          <img src="assets/logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
         </a>
         <div class="mainbar-links">
           <a href="feedback.html" class="mainbar-link">Feedback</a>
@@ -25,18 +25,62 @@
       </div>
     </nav>
 
-    <!-- VERSION 0.8 (AKTUELL) -->
+    <!-- VERSION 0.9 (AKTUELL) -->
     <section class="subpage-card">
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
-        <span class="chip">UPDATE V 0.8</span>
+        <span class="chip">UPDATE V 0.9</span>
         <span class="pill-badge">AKTUELLE VERSION</span>
       </div>
-      <h1 style="font-size: 1.7rem; margin-bottom: 8px;">Neu in Version 0.8</h1>
+      <h1 style="font-size: 1.7rem; margin-bottom: 8px;">Neu in Version 0.9</h1>
       <p style="color: var(--text-dim); font-size: 0.94rem; max-width: 680px;">
-        Großes Design-, Workflow- und Performance-Update für das SVENTEKK Audio Lab.
+        Großes VST3-Plugin-v0.3-Update mit KI-Vocal/Melodie-Trennung &amp; Live-FX, Sound-Synthese-, Sequenzer- &amp; Weihnachts-Update für das SVENTEKK Audio Lab.
       </p>
 
       <div class="changelog-grid" style="margin-top: 20px;">
+        <div class="changelog-item orange">
+          <div class="changelog-item-title">VST3 Plugin v0.3: CHOP &amp; STUTTER + Offline-KI</div>
+          <p>Komplett neues <strong>CHOP-Modul</strong> im FL-Studio-Plugin: <strong>KI STIMME &amp; KI MELODIE</strong> (echte Offline-KI <code>Kim_Vocal_2</code> direkt im Plugin), <strong>Echtzeit-Live-FX</strong> (Filter, Drive, Delay, Reverb, Phone, Crush, Pan, Wide), <strong>FL SYNC</strong>, <code>RUSH</code>, <code>TAPE STOP</code>, <code>ARP</code>, <code>OCTAVE</code>, 7 Presets, Live-Mixer-<code>REC</code> &amp; 1-Klick Drag &amp; Drop in die Playlist.</p>
+        </div>
+        <div class="changelog-item cyan">
+          <div class="changelog-item-title">Bass-Pro (6 Styles &amp; 12-Töne-Tastatur)</div>
+          <p>Neue Styles (<strong>Hardtekk Donk, Acid 303 &amp; Distorted Tekk</strong>), <strong>12-Töne-Tastatur über 3 Oktaven</strong>, Wellenform-Wahl, Filter-Sweep, Detune, Pitch-Punch &amp; sauberer Mono-Sub-Layer.</p>
+        </div>
+        <div class="changelog-item orange">
+          <div class="changelog-item-title">Neue Snare-Engine &amp; Deep Uptempo</div>
+          <p><strong>8 Snare-Styles</strong> (808/909 Body, Metal Clang, Raw Hollow, Wood/Rim) komplett auch <strong>ohne Rauschen</strong>, plus <strong>Deep Uptempo &amp; Deep Zaag</strong> mit eigenem Klangfarben-Filter bis 28 Hz.</p>
+        </div>
+        <div class="changelog-item purple">
+          <div class="changelog-item-title">Ruckelfreier Web-Worker-Sequenzer</div>
+          <p>Eigener Hintergrund-Taktgeber, gecachte Distortion-Kurven &amp; Noise-Buffer sowie <strong>stabile Wiedergabe</strong> auch beim Scrollen, Tab-Wechseln &amp; Live-Schrauben.</p>
+        </div>
+        <div class="changelog-item cyan">
+          <div class="changelog-item-title">Passwort-Reset, Admin-Suche &amp; VST3-Installer-Fix</div>
+          <p>Neuer <strong>Passwort-vergessen-Reset per Einmal-Code</strong> (komplett ohne E-Mail), Live-Suche &amp; Filter im Admin-Panel sowie gefixter <strong>VST3-Admin-Installer</strong> für alle Windows-PCs.</p>
+        </div>
+        <div class="changelog-item purple">
+          <div class="changelog-item-title">Interaktives Weihnachts-Special</div>
+          <p>Sanfter <strong>Schneefall im Hintergrund</strong>, wegwischbare <strong>Schneehauben auf allen Modulen</strong> (mit Maus-Physik &amp; 100 % scroll-synchron) und dezente Lichterkette — unten links jederzeit per <strong>❄️ Winter AN/AUS</strong> umschaltbar.</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="index.html" class="btn btn-cyan" style="text-decoration: none;">&larr; Zurück zum Studio</a>
+        <a href="feedback.html" class="btn btn-ghost" style="text-decoration: none;">Idee oder Bug melden</a>
+      </div>
+    </section>
+
+    <!-- VERSION 0.8 (ARCHIV) -->
+    <section class="subpage-card" style="opacity: 0.9;">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+        <span class="chip" style="opacity: 0.85;">V 0.8</span>
+        <span style="font-size: 0.78rem; color: var(--text-dim);">Vorherige Version</span>
+      </div>
+      <h2 style="font-size: 1.25rem; margin-bottom: 6px;">Version 0.8</h2>
+      <p style="color: var(--text-dim); font-size: 0.9rem; max-width: 680px;">
+        Großes Design-, Workflow- und Performance-Update für das SVENTEKK Audio Lab.
+      </p>
+
+      <div class="changelog-grid" style="margin-top: 14px;">
         <div class="changelog-item cyan">
           <div class="changelog-item-title">Dark-Chrome Frosted Glass &amp; Studio-Tabs</div>
           <p>Komplett neues <strong>Dark-Chrome Rauchglas-Design</strong>, neues Korg-Electribe-Logo, vereinte Mainbar und aufgeräumte <strong>Studio-Tabs</strong> (Kicks, Bass &amp; Drums, Melodie &amp; Drops, Sequenzer &amp; Tools).</p>
@@ -53,11 +97,6 @@
           <div class="changelog-item-title">VST3 Kick Builder Pro v0.2 &amp; FL-Bot (Early Beta)</div>
           <p>Plugin jetzt im <strong>Website-Rauchglas-Design</strong> mit neuem Logo, <strong>Echtzeit-Oszilloskop &amp; Sub-Mono-Check</strong>, 0-dB-Clipper sowie integriertem <strong>FL-Bot (Early Beta)</strong> mit 3D-Tasten Live-Guide, Auto-Weiter &amp; KI-Reglersteuerung auf Wunsch.</p>
         </div>
-      </div>
-
-      <div style="margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap;">
-        <a href="index.html" class="btn btn-cyan" style="text-decoration: none;">&larr; Zurück zum Studio</a>
-        <a href="feedback.html" class="btn btn-ghost" style="text-decoration: none;">Idee oder Bug melden</a>
       </div>
     </section>
 

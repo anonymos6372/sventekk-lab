@@ -17,8 +17,8 @@
   <meta name="twitter:title" content="SVENTEKK Lab – Hardtekk &amp; Uptempo Sample Studio + BPM &amp; Key Finder">
   <meta name="twitter:description" content="Kostenloser Hardtekk &amp; Uptempo Kick-Generator, Drop-Builder, Melodie-MIDI-Export &amp; BPM/Tonart-Finder direkt im Browser.">
   <title>SVENTEKK // Hardtekk &amp; Uptempo Sample Studio + BPM &amp; Key Finder</title>
-  <link rel="icon" type="image/png" href="favicon-sventekk.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="assets/favicon-sventekk.png">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
@@ -39,14 +39,38 @@
         <button type="button" id="tab-register" class="auth-tab" onclick="switchAuthTab('register')" data-i18n="auth_tab_register">Registrieren</button>
       </div>
 
+      <div id="reset-info-box" class="security-note" style="display: none; border-color: rgba(88, 101, 242, 0.45); background: rgba(88, 101, 242, 0.12); margin-bottom: 12px;" data-i18n-html="reset_info_html">
+        🔑 <strong>Passwort vergessen?</strong> Schreib <strong>SVENTEKK</strong> auf <a href="https://discord.gg/jubxwavZa" target="_blank" rel="noopener noreferrer" style="color: #c7d2fe; font-weight: 700; text-decoration: underline;">Discord</a> (oder Instagram) deinen Benutzernamen. Sobald dein Reset freigeschaltet ist, gib hier deinen Einmal-Code und dein neues Passwort ein.
+      </div>
+
       <div class="form-field">
         <label data-i18n="auth_label_user">BENUTZERNAME</label>
         <input type="text" id="auth-username" maxlength="24" autocomplete="username" placeholder="z.B. sventekk07" data-i18n-placeholder="auth_ph_user">
       </div>
 
+      <div id="reset-code-field" class="form-field" style="display: none;">
+        <label data-i18n="reset_label_code">FREISCHALTCODE (VON SVENTEKK)</label>
+        <input type="text" id="auth-reset-code" maxlength="20" autocomplete="one-time-code" placeholder="SVT-XXXX-XXXX" style="text-transform: uppercase; letter-spacing: 0.08em;">
+      </div>
+
       <div class="form-field">
-        <label data-i18n="auth_label_pass">PASSWORT</label>
-        <input type="password" id="auth-password" maxlength="64" autocomplete="current-password" placeholder="••••••••">
+        <label id="auth-pass-label" data-i18n="auth_label_pass">PASSWORT</label>
+        <div class="password-input-wrap">
+          <input type="password" id="auth-password" maxlength="64" autocomplete="current-password" placeholder="••••••••">
+          <button type="button" class="password-toggle-btn" data-pw-target="auth-password" aria-label="Passwort anzeigen" title="Passwort anzeigen/verbergen">👁</button>
+        </div>
+      </div>
+
+      <div id="forgot-pass-row" style="text-align: right; margin-top: -6px; margin-bottom: 10px;">
+        <button type="button" id="btn-forgot-pass" onclick="switchAuthTab('reset')" style="background: none; border: none; color: var(--cyan); font-size: 0.78rem; cursor: pointer; padding: 2px 0; text-decoration: underline;" data-i18n="auth_forgot_btn">Passwort vergessen?</button>
+      </div>
+
+      <div id="reset-pass2-field" class="form-field" style="display: none;">
+        <label data-i18n="reset_label_pass2">NEUES PASSWORT WIEDERHOLEN</label>
+        <div class="password-input-wrap">
+          <input type="password" id="auth-password-confirm" maxlength="64" autocomplete="new-password" placeholder="••••••••">
+          <button type="button" class="password-toggle-btn" data-pw-target="auth-password-confirm" aria-label="Passwort anzeigen" title="Passwort anzeigen/verbergen">👁</button>
+        </div>
       </div>
 
       <div id="register-rules-box" class="rules-box" style="display: none;">
@@ -70,6 +94,7 @@
 
       <div id="auth-error" class="auth-msg"></div>
       <button type="button" id="btn-auth-submit" class="btn btn-cyan" style="width: 100%;" onclick="submitAuth()" data-i18n="auth_submit">Weiter ins Studio</button>
+      <button type="button" id="btn-back-to-login" class="btn btn-ghost" style="width: 100%; margin-top: 8px; display: none;" onclick="switchAuthTab('login')" data-i18n="reset_back_login">&larr; Zurück zum Login</button>
     </div>
   </div>
 
@@ -179,7 +204,7 @@
     <nav class="mainbar" aria-label="Hauptnavigation">
       <div class="mainbar-left">
         <a href="index.html" class="mainbar-logo-link" title="Zurück zur Hauptseite">
-          <img src="logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
+          <img src="assets/logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
         </a>
         <div class="mainbar-links">
           <a href="feedback.html" class="mainbar-link">Feedback</a>
@@ -374,6 +399,8 @@
             <p class="card-sub" data-i18n="m2_sub">2-stufige Uptempo-Engine mit Piep-Tok, Sägezahn-Zaag &amp; Terror-Clipper.</p>
 
             <div class="style-pills">
+              <button type="button" class="style-btn up-style" data-upmode="deep" onclick="setUptempoMode('deep')">Deep Uptempo</button>
+              <button type="button" class="style-btn up-style" data-upmode="deepzaag" onclick="setUptempoMode('deepzaag')">Deep Zaag</button>
               <button type="button" class="style-btn up-style" data-upmode="piep" onclick="setUptempoMode('piep')">Piep Kick</button>
               <button type="button" class="style-btn up-style active" data-upmode="zaag" onclick="setUptempoMode('zaag')">Zaag Kick</button>
               <button type="button" class="style-btn up-style" data-upmode="terror" onclick="setUptempoMode('terror')">Terror 230+</button>
@@ -383,16 +410,23 @@
               <div class="slider-item">
                 <label>
                   <span data-i18n="m2_start">Piep-Punch (Tok)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-up-start" min="140" max="1400" step="5" value="680"> Hz</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-up-start" min="75" max="1400" step="5" value="680"> Hz</span>
                 </label>
-                <input type="range" id="up_start" min="140" max="1400" step="5" value="680">
+                <input type="range" id="up_start" min="75" max="1400" step="5" value="680">
               </div>
               <div class="slider-item">
                 <label>
                   <span data-i18n="m2_end">Bass-Bauch (Body)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-up-end" min="32" max="130" step="1" value="52"> Hz</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-up-end" min="28" max="130" step="1" value="52"> Hz</span>
                 </label>
-                <input type="range" id="up_end" min="32" max="130" step="1" value="52">
+                <input type="range" id="up_end" min="28" max="130" step="1" value="52">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span>Klangfarbe / Tiefe (Filter)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-up-tone" min="600" max="12000" step="100" value="8800"> Hz</span>
+                </label>
+                <input type="range" id="up_tone" min="600" max="12000" step="100" value="8800">
               </div>
               <div class="slider-item">
                 <label>
@@ -437,25 +471,56 @@
               <h3 data-i18n="m3_title">Sub &amp; Rave Bass</h3>
               <span class="chip" id="bass-mode-badge">SUB BASS</span>
             </div>
-            <p class="card-sub" data-i18n="m3_sub">Druckvoller Sub-Bass, Offbeat-Saw &amp; Dark Reese mit gleicher Reglerhöhe.</p>
+            <p class="card-sub" data-i18n="m3_sub">6 Bass-Styles (Sub, Offbeat, Reese, Donk, Acid &amp; Distorted) + 12-Töne-Tastatur &amp; sauberer Sub-Layer.</p>
 
             <div class="style-pills">
               <button type="button" class="style-btn bass-style active" data-bassmode="sub" onclick="setBassMode('sub')">Sub Bass</button>
               <button type="button" class="style-btn bass-style" data-bassmode="offbeat" onclick="setBassMode('offbeat')">Offbeat Saw</button>
               <button type="button" class="style-btn bass-style" data-bassmode="reese" onclick="setBassMode('reese')">Dark Reese</button>
+              <button type="button" class="style-btn bass-style" data-bassmode="donk" onclick="setBassMode('donk')">Hardtekk Donk</button>
+              <button type="button" class="style-btn bass-style" data-bassmode="acid" onclick="setBassMode('acid')">Acid 303</button>
+              <button type="button" class="style-btn bass-style" data-bassmode="dist" onclick="setBassMode('dist')">Distorted Tekk</button>
+            </div>
+
+            <div class="select-row" style="margin-bottom: 10px;">
+              <div class="select-group">
+                <span>WELLENFORM</span>
+                <select id="bass_wave" onchange="updateBassWaveChange()">
+                  <option value="sawtooth" selected>Sawtooth (Druck)</option>
+                  <option value="square">Square (Hollow / Acid)</option>
+                  <option value="triangle">Triangle (Weich)</option>
+                  <option value="donk">FM Donk (Metall)</option>
+                </select>
+              </div>
+              <div class="select-group">
+                <span>OKTAVE</span>
+                <select id="bass_octave" onchange="renderBassNoteGrid()">
+                  <option value="1" selected>Oktave 1 (Tief / Sub)</option>
+                  <option value="2">Oktave 2 (Mid / Donk)</option>
+                  <option value="3">Oktave 3 (Hoch / Acid)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field" style="margin-bottom: 12px;">
+              <label style="display: flex; justify-content: space-between; align-items: center;">
+                <span>BASS-TÖNE (KLICK = TON SPIELEN)</span>
+                <span class="chip" id="bass-note-readout" style="font-size: 0.68rem; padding: 2px 7px;">A1 · 55 Hz</span>
+              </label>
+              <div id="bass-note-grid" class="bass-note-grid"></div>
             </div>
 
             <div class="sliders">
               <div class="slider-item">
                 <label>
                   <span data-i18n="m3_freq">Grundton (Frequenz)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-freq" min="30" max="140" step="1" value="55"> Hz</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-freq" min="28" max="260" step="0.5" value="55"> Hz</span>
                 </label>
-                <input type="range" id="bass_freq" min="30" max="140" step="1" value="55">
+                <input type="range" id="bass_freq" min="28" max="260" step="0.5" value="55">
               </div>
               <div class="slider-item">
                 <label>
-                  <span data-i18n="m3_subamt">Sub-Anteil (Tiefe)</span>
+                  <span data-i18n="m3_subamt">Sauberer Sub-Layer</span>
                   <span class="num-unit"><input type="number" class="num-box" id="num-bass-sub" min="0" max="1.5" step="0.05" value="1.15"></span>
                 </label>
                 <input type="range" id="bass_sub" min="0" max="1.5" step="0.05" value="1.15">
@@ -463,30 +528,51 @@
               <div class="slider-item">
                 <label>
                   <span data-i18n="m3_cutoff">Filter-Cutoff (Knurren)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-cutoff" min="80" max="2200" step="10" value="240"> Hz</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-cutoff" min="60" max="3600" step="10" value="240"> Hz</span>
                 </label>
-                <input type="range" id="bass_cutoff" min="80" max="2200" step="10" value="240">
+                <input type="range" id="bass_cutoff" min="60" max="3600" step="10" value="240">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span>Filter-Sweep (Env)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-env" min="0" max="3000" step="20" value="220"> Hz</span>
+                </label>
+                <input type="range" id="bass_env" min="0" max="3000" step="20" value="220">
               </div>
               <div class="slider-item">
                 <label>
                   <span data-i18n="m3_res">Resonanz (Filter-Q)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-res" min="0.5" max="12" step="0.5" value="2.0"></span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-res" min="0.5" max="16" step="0.5" value="2.0"></span>
                 </label>
-                <input type="range" id="bass_res" min="0.5" max="12" step="0.5" value="2.0">
+                <input type="range" id="bass_res" min="0.5" max="16" step="0.5" value="2.0">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span>Detune / Breite</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-detune" min="0" max="45" step="1" value="6"> ct</span>
+                </label>
+                <input type="range" id="bass_detune" min="0" max="45" step="1" value="6">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span>Punch (Pitch-Drop)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-punch" min="0" max="24" step="1" value="2"> st</span>
+                </label>
+                <input type="range" id="bass_punch" min="0" max="24" step="1" value="2">
               </div>
               <div class="slider-item">
                 <label>
                   <span data-i18n="m3_drive">Bass-Drive (Sättigung)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-drive" min="1" max="25" step="0.5" value="3.5"></span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-drive" min="1" max="30" step="0.5" value="3.5"></span>
                 </label>
-                <input type="range" id="bass_drive" min="1" max="25" step="0.5" value="3.5">
+                <input type="range" id="bass_drive" min="1" max="30" step="0.5" value="3.5">
               </div>
               <div class="slider-item">
                 <label>
                   <span data-i18n="m3_len">Länge (Decay)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-dauer" min="0.12" max="1.5" step="0.02" value="0.48"> s</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-bass-dauer" min="0.12" max="1.8" step="0.02" value="0.48"> s</span>
                 </label>
-                <input type="range" id="bass_dauer" min="0.12" max="1.5" step="0.02" value="0.48">
+                <input type="range" id="bass_dauer" min="0.12" max="1.8" step="0.02" value="0.48">
               </div>
             </div>
           </div>
@@ -617,38 +703,67 @@
               <h3 data-i18n="m4_title">Snares, Claps &amp; Hat-Rolls</h3>
               <span class="chip" id="snare-mode-badge">TEKK SNARE</span>
             </div>
-            <p class="card-sub" data-i18n="m4_sub">Snare-, Clap- und Rim-Synthese mit Filter, Drive &amp; 16tel-Hi-Hat Rolls.</p>
+            <p class="card-sub" data-i18n="m4_sub">8 Snare-Styles (808/909 Kessel, Metal/Clang, Rawstyle Hollow, Wood-Rim, Clap &amp; Laser) + 16tel-Hat-Rolls.</p>
 
             <div class="style-pills">
               <button type="button" class="style-btn snare-style active" data-snaremode="snare" onclick="setSnareMode('snare')">Tekk Snare</button>
+              <button type="button" class="style-btn snare-style" data-snaremode="punch808" onclick="setSnareMode('punch808')">808/909 Body</button>
+              <button type="button" class="style-btn snare-style" data-snaremode="metal" onclick="setSnareMode('metal')">Metal Clang</button>
+              <button type="button" class="style-btn snare-style" data-snaremode="raw" onclick="setSnareMode('raw')">Raw Hollow</button>
               <button type="button" class="style-btn snare-style" data-snaremode="clap" onclick="setSnareMode('clap')">Rave Clap</button>
-              <button type="button" class="style-btn snare-style" data-snaremode="rim" onclick="setSnareMode('rim')">Industrial Rim</button>
-              <button type="button" class="style-btn snare-style" data-snaremode="uptempo" onclick="setSnareMode('uptempo')">Uptempo Snare</button>
-              <button type="button" class="style-btn snare-style" data-snaremode="gabber909" onclick="setSnareMode('gabber909')">909 Gabber</button>
+              <button type="button" class="style-btn snare-style" data-snaremode="rim" onclick="setSnareMode('rim')">Wood / Rim</button>
+              <button type="button" class="style-btn snare-style" data-snaremode="uptempo" onclick="setSnareMode('uptempo')">Uptempo</button>
               <button type="button" class="style-btn snare-style" data-snaremode="laser" onclick="setSnareMode('laser')">Laser Zap</button>
+            </div>
+
+            <div class="select-row" style="margin-bottom: 10px;">
+              <div class="select-group">
+                <span>KESSEL-TYP (OHNE RAUSCHEN)</span>
+                <select id="snare_body_type">
+                  <option value="drum" selected>Drum-Kessel (2× Membran)</option>
+                  <option value="metal">Metall / FM-Clang (Industrial)</option>
+                  <option value="hollow">Hollow / Rawstyle (Bauchig)</option>
+                  <option value="wood">Wood / Rimshot (Trocken)</option>
+                  <option value="laser">Synth / Laser Zap</option>
+                </select>
+              </div>
             </div>
 
             <div class="sliders">
               <div class="slider-item">
                 <label>
                   <span data-i18n="m4_tone">Snare-Ton (Pitch)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-tone" min="110" max="750" step="1" value="210"> Hz</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-tone" min="90" max="750" step="1" value="210"> Hz</span>
                 </label>
-                <input type="range" id="snare_tone" min="110" max="750" step="1" value="210">
+                <input type="range" id="snare_tone" min="90" max="750" step="1" value="210">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span>Kessel-Anteil (Body)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-body" min="0" max="1.6" step="0.05" value="1.10"></span>
+                </label>
+                <input type="range" id="snare_body" min="0" max="1.6" step="0.05" value="1.10">
+              </div>
+              <div class="slider-item">
+                <label>
+                  <span>Metall / FM-Obertöne</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-metal" min="0" max="1.0" step="0.05" value="0.15"></span>
+                </label>
+                <input type="range" id="snare_metal" min="0" max="1.0" step="0.05" value="0.15">
               </div>
               <div class="slider-item">
                 <label>
                   <span data-i18n="m4_snap">Punch / Pitch-Sweep</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-snap" min="1.2" max="4.0" step="0.1" value="2.2"> x</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-snap" min="1.1" max="4.5" step="0.1" value="2.2"> x</span>
                 </label>
-                <input type="range" id="snare_snap" min="1.2" max="4.0" step="0.1" value="2.2">
+                <input type="range" id="snare_snap" min="1.1" max="4.5" step="0.1" value="2.2">
               </div>
               <div class="slider-item">
                 <label>
-                  <span data-i18n="m4_noise">Noise-Anteil (Teppich)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-noise" min="0" max="1.5" step="0.05" value="0.85"></span>
+                  <span data-i18n="m4_noise">Noise-Anteil (0 = kein Rauschen)</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-noise" min="0" max="1.5" step="0.05" value="0.65"></span>
                 </label>
-                <input type="range" id="snare_noise" min="0" max="1.5" step="0.05" value="0.85">
+                <input type="range" id="snare_noise" min="0" max="1.5" step="0.05" value="0.65">
               </div>
               <div class="slider-item">
                 <label>
@@ -660,9 +775,9 @@
               <div class="slider-item">
                 <label>
                   <span data-i18n="m4_filter">Noise-Filter (Hochpass)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-filter" min="400" max="4200" step="50" value="1100"> Hz</span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-filter" min="400" max="4200" step="50" value="1200"> Hz</span>
                 </label>
-                <input type="range" id="snare_filter" min="400" max="4200" step="50" value="1100">
+                <input type="range" id="snare_filter" min="400" max="4200" step="50" value="1200">
               </div>
               <div class="slider-item">
                 <label>
@@ -674,9 +789,9 @@
               <div class="slider-item">
                 <label>
                   <span data-i18n="m4_drive">Snare-Drive (Härte)</span>
-                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-drive" min="1" max="25" step="0.5" value="3.5"></span>
+                  <span class="num-unit"><input type="number" class="num-box" id="num-snare-drive" min="1" max="25" step="0.5" value="4.0"></span>
                 </label>
-                <input type="range" id="snare_drive" min="1" max="25" step="0.5" value="3.5">
+                <input type="range" id="snare_drive" min="1" max="25" step="0.5" value="4.0">
               </div>
               <div class="slider-item">
                 <label>
@@ -1073,6 +1188,19 @@
               <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 10px;" data-i18n-html="admin_users_sub_html">
                 Als <strong>Entwickler</strong> kannst du Ränge (<code>free</code>, <code>tester</code>, <code>creator</code>, <code>entwickler</code>) vergeben sowie Nutzer stummen, kicken oder bannen.
               </p>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
+                <input type="search" id="admin-user-search" placeholder="🔍 Benutzername suchen..." oninput="renderAdminUsersTable()" style="flex: 1; min-width: 190px; padding: 7px 11px; font-size: 0.82rem; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm);">
+                <select id="admin-role-filter" onchange="renderAdminUsersTable()" class="role-select" style="padding: 7px 10px; font-size: 0.82rem;">
+                  <option value="all">Alle Ränge</option>
+                  <option value="free">Free</option>
+                  <option value="tester">Tester</option>
+                  <option value="creator">Creator</option>
+                  <option value="entwickler">Entwickler</option>
+                  <option value="vst3">VST3 freigeschaltet</option>
+                  <option value="moderated">Stumm / Gekickt / Gebannt</option>
+                </select>
+                <span id="admin-search-count" style="font-size: 0.78rem; color: var(--text-dim); white-space: nowrap;"></span>
+              </div>
               <table class="admin-table">
                 <thead>
                   <tr>
@@ -1112,7 +1240,7 @@
       </div>
 
       <footer>
-        SVENTEKK Audio Lab &middot; <strong id="footer-version-text">Version 0.8</strong> &middot; <span data-i18n="footer_suffix">Modular Web Audio Synthesizer (Keine KI-Songs)</span>
+        SVENTEKK Audio Lab &middot; <strong id="footer-version-text">Version 0.9</strong> &middot; <span data-i18n="footer_suffix">Modular Web Audio Synthesizer (Keine KI-Songs)</span>
       </footer>
 
     </div>
@@ -1122,8 +1250,8 @@
   <div class="studio-watermark" aria-hidden="true">SVENTEKK</div>
 
   <!-- SKRIPTE IN KLARER REIHENFOLGE -->
-  <script src="cloud.js?v=0.80"></script>
-  <script src="audio.js?v=0.83"></script>
+  <script src="js/cloud.js?v=0.90"></script>
+  <script src="js/audio.js?v=0.90"></script>
   <script>
     function switchStudioTab(tab) {
       document.querySelectorAll('.studio-tab-btn').forEach(function (btn) {
