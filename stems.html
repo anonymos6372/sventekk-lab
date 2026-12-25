@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Vocal &amp; Melodie Splitter – SVENTEKK Lab</title>
+  <link rel="icon" type="image/png" href="assets/favicon-sventekk.png">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .stems-dropzone {
+      border: 2px dashed rgba(0, 240, 255, 0.38);
+      border-radius: 14px;
+      padding: 26px 18px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(8, 15, 30, 0.62);
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+    }
+    .stems-dropzone:hover,
+    .stems-dropzone.is-over {
+      border-color: #00f0ff;
+      background: rgba(0, 240, 255, 0.10);
+      transform: translateY(-1px);
+    }
+    .stems-wave-wrap {
+      position: relative;
+      width: 100%;
+      height: 150px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-top: 12px;
+      user-select: none;
+    }
+    #stems-wave {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+    .stems-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .stems-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stem-tab-btn {
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(12, 20, 38, 0.78);
+      color: var(--text-dim, #9fb0c7);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .stem-tab-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .stem-tab-btn.is-active {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: #00f0ff;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+    }
+    .stem-tab-btn.voc.is-active {
+      background: rgba(236, 72, 153, 0.24);
+      border-color: #ec4899;
+      box-shadow: 0 0 14px rgba(236, 72, 153, 0.28);
+    }
+    .stem-tab-btn.inst.is-active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+    }
+    .stems-progress-wrap {
+      display: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .stems-progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00f0ff, #ec4899);
+      transition: width 0.2s ease;
+    }
+    .stems-dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 680px) {
+      .stems-dl-grid { grid-template-columns: 1fr; }
+    }
+    .stems-dl-card {
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(10, 17, 32, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- MAINBAR -->
+    <nav class="mainbar" aria-label="Hauptnavigation">
+      <div class="mainbar-left">
+        <a href="index.html" class="mainbar-logo-link" title="Zurück zur Hauptseite">
+          <img src="assets/logo-sventekk.png" alt="SvenTekk Hardtekk Logo" class="mainbar-logo">
+        </a>
+        <div class="mainbar-links">
+          <a href="feedback.html" class="mainbar-link">Feedback</a>
+          <a href="kontakt.html" class="mainbar-link">Kontakt</a>
+          <a href="social-media.html" class="mainbar-link">SozialMedia</a>
+          <a href="discord.html" class="mainbar-link">Discord</a>
+          <a href="updates.html" class="mainbar-link">Updates</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- VOCAL & MELODIE SPLITTER -->
+    <section class="subpage-card" style="border-color: rgba(0, 240, 255, 0.34);">
+      <div class="card-top">
+        <div>
+          <span class="chip" style="margin-bottom: 6px;">BETA TOOL · NUR FÜR BETA-TESTER · LOKAL IM BROWSER</span>
+          <h1 style="margin-top: 4px;">SVENTEKK Vocal &amp; Melodie Splitter</h1>
+        </div>
+        <span class="chip orange" id="stems-user-badge">NUR FÜR BETA-TESTER</span>
+      </div>
+      <p class="card-sub" style="margin-bottom: 16px;">
+        Trenne jeden Song sauber in <strong>Nur Stimme (Vocals)</strong> und <strong>Nur Melodie (Instrumental)</strong> — direkt in deinem Browser ohne Server-Upload. Ziehe den orangen Rahmen auf deinen Wunsch-Bereich und lade genau den Teil als <strong>.WAV</strong> herunter!
+      </p>
+
+      <!-- GESPERRT FÜR GÄSTE & FREE-NUTZER -->
+      <div id="stems-locked-view" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px; border-radius: 12px; background: rgba(255, 107, 0, 0.09); border: 1px solid rgba(255, 107, 0, 0.30);">
+        <span id="stems-locked-msg" style="font-size: 0.88rem; color: var(--text-dim);">
+          🔒 Der <strong>Vocal &amp; Melodie Splitter</strong> ist exklusiv für angemeldete <strong>Beta-Tester</strong> (und Creator/Entwickler). Melde dich auf der Hauptseite an oder bewirb dich auf unserem Discord als Beta-Tester.
+        </span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <a href="index.html" class="btn btn-cyan" style="text-decoration: none;">Auf Hauptseite anmelden</a>
+          <a href="https://discord.gg/jubxwavZa" target="_blank" rel="noopener noreferrer" class="btn btn-discord" style="text-decoration: none;">Beta-Tester werden (Discord)</a>
+        </div>
+      </div>
+
+      <!-- FREIGESCHALTET FÜR ANGEMELDETE NUTZER -->
+      <div id="stems-unlocked-view" style="display: none;">
+        <div id="stems-dropzone" class="stems-dropzone">
+          <input type="file" id="stems-file-input" accept=".wav,.mp3,.flac,.ogg,.m4a,.aac,audio/*" style="display: none;">
+          <div style="font-size: 1.5rem; margin-bottom: 6px;">🎵</div>
+          <strong style="font-size: 0.98rem; color: #fff;">Song oder Audio-Datei hier reinziehen oder klicken</strong>
+          <div style="font-size: 0.8rem; color: var(--text-dim); margin-top: 4px;">
+            Unterstützt .MP3, .WAV, .FLAC, .OGG, .M4A (bis 10 Min.) — bleibt 100 % privat auf deinem Gerät
+          </div>
+        </div>
+
+        <div id="stems-editor-area" style="display: none; margin-top: 16px;">
+          <div class="stems-toolbar" style="margin-top: 0;">
+            <div>
+              <strong id="stems-file-info" style="font-size: 0.88rem; color: #dff4ff;">-</strong>
+              <span id="stems-sel-readout" style="margin-left: 12px; font-size: 0.82rem; color: #ff8c42; font-weight: 700;">Auswahl: 0:00.0 – 0:00.0</span>
+            </div>
+            <div class="stems-btn-group">
+              <button type="button" id="btn-sel-all" class="btn btn-ghost" style="padding: 4px 10px; font-size: 0.76rem;">Alles markieren</button>
+              <button type="button" id="btn-zoom-out" class="btn btn-ghost" style="padding: 4px 10px; font-size: 0.76rem;">−</button>
+              <button type="button" id="btn-zoom-in" class="btn btn-ghost" style="padding: 4px 10px; font-size: 0.76rem;">+</button>
+              <button type="button" id="btn-zoom-fit" class="btn btn-ghost" style="padding: 4px 10px; font-size: 0.76rem;">Zoom 100%</button>
+              <button type="button" id="btn-clear-saved" class="btn btn-ghost" style="padding: 4px 10px; font-size: 0.76rem; color: #fca5a5; border-color: rgba(239,68,68,0.35);" title="Gespeicherten Song löschen">🗑 Leeren</button>
+            </div>
+          </div>
+
+          <div class="stems-wave-wrap">
+            <canvas id="stems-wave"></canvas>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-dim); margin-top: 5px;">
+            Tipp: Zieh an den orangen Rändern, um Start &amp; Ende deines gewünschten Teils anzupassen · Mausrad = Zoomen
+          </div>
+
+          <!-- TRENN-MODUS & QUALITÄT -->
+          <div class="stems-toolbar" style="margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: rgba(10, 17, 32, 0.65); border: 1px solid rgba(255, 255, 255, 0.1);">
+            <div class="stems-btn-group">
+              <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-dim);">WAS TRENNEN?</span>
+              <button type="button" id="btn-mode-voc" class="stem-tab-btn voc is-active">🎤 Nur Vocals</button>
+              <button type="button" id="btn-mode-inst" class="stem-tab-btn inst">🎹 Nur Melodie</button>
+              <button type="button" id="btn-mode-both" class="stem-tab-btn">🎛️ Beides</button>
+            </div>
+            <div class="stems-btn-group">
+              <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-dim);">MODUS:</span>
+              <button type="button" id="btn-qual-studio" class="stem-tab-btn is-active" title="Beste Studio-Qualität (nutzt automatisch deine Grafikkarte / WebGPU)">💎 Studio (GPU)</button>
+              <button type="button" id="btn-qual-fast" class="stem-tab-btn" title="Sofort-Trennung in ~1 Sekunde ohne Engine-Download">⚡ Schnell (~1 Sek.)</button>
+            </div>
+          </div>
+
+          <!-- KORG ELECTRIBE: BPM & TAKTE LÄNGEN-ANPASSUNG -->
+          <div class="stems-toolbar" style="margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 85, 0, 0.08); border: 1px solid rgba(255, 107, 0, 0.32);">
+            <div class="stems-btn-group">
+              <span style="font-size: 0.8rem; font-weight: 800; color: #ff9c59;">🎹 KORG BPM &amp; TAKTE:</span>
+              <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--text-dim);">
+                BPM
+                <input type="number" id="korg-bpm" value="160" min="60" max="300" step="1" style="width: 66px; padding: 4px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(7,13,28,0.9); color: #fff; font-weight: 700; font-size: 0.82rem;">
+              </label>
+              <button type="button" id="btn-detect-bpm" class="stem-tab-btn" style="padding: 4px 8px; font-size: 0.74rem;" title="BPM automatisch aus dem Song berechnen">🎯 Auto-BPM</button>
+              <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--text-dim);">
+                Takte
+                <input type="number" id="korg-bars" value="4" min="0.25" max="32" step="0.25" style="width: 64px; padding: 4px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(7,13,28,0.9); color: #fff; font-weight: 700; font-size: 0.82rem;">
+              </label>
+              <button type="button" class="stem-tab-btn korg-bar-preset" data-bars="1" style="padding: 4px 8px; font-size: 0.74rem;">1</button>
+              <button type="button" class="stem-tab-btn korg-bar-preset" data-bars="2" style="padding: 4px 8px; font-size: 0.74rem;">2</button>
+              <button type="button" class="stem-tab-btn korg-bar-preset is-active" data-bars="4" style="padding: 4px 8px; font-size: 0.74rem;">4</button>
+              <button type="button" class="stem-tab-btn korg-bar-preset" data-bars="8" style="padding: 4px 8px; font-size: 0.74rem;">8</button>
+              <button type="button" class="stem-tab-btn korg-bar-preset" data-bars="16" style="padding: 4px 8px; font-size: 0.74rem;">16</button>
+              <button type="button" id="btn-apply-korg-bars" class="btn btn-orange" style="padding: 5px 10px; font-size: 0.76rem;">📏 Auswahl = Takte</button>
+            </div>
+            <div class="stems-btn-group">
+              <span id="korg-len-readout" style="font-size: 0.78rem; color: #7ef9ff; font-weight: 700;">4 Takte @ 160 BPM = 6.00 s</span>
+              <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; color: #dff4ff; cursor: pointer;" title="Exportiert als 16-Bit 48 kHz .WAV exakt auf die eingestellte Takt-Länge (nativ für Korg Electribe 2 Sampler)">
+                <input type="checkbox" id="korg-fmt-48k" checked>
+                Korg 48 kHz (exakte Länge)
+              </label>
+              <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; color: var(--text-dim); cursor: pointer;" title="Mono-Export spart 50 % Sample-Speicher auf der Korg Electribe 2S">
+                <input type="checkbox" id="korg-fmt-mono">
+                Mono
+              </label>
+            </div>
+          </div>
+
+          <!-- STEUERUNG: ABSPIELEN & TRENNEN -->
+          <div class="stems-toolbar">
+            <div class="stems-btn-group">
+              <button type="button" id="btn-stem-play" class="btn btn-cyan">▶ Auswahl abspielen</button>
+              <button type="button" id="btn-stem-loop" class="stem-tab-btn" title="Auswahl im Loop abspielen um den Takt-Schnitt zu prüfen">🔁 Loop: AUS</button>
+              <button type="button" id="btn-split-sel" class="btn btn-orange">🎤 Auswahl → Nur Vocals</button>
+              <button type="button" id="btn-split-all" class="btn btn-purple">🎤 Ganzen Song → Nur Vocals</button>
+              <button type="button" id="btn-split-cancel" class="btn btn-ghost" style="display: none; border-color: rgba(239,68,68,0.5); color: #fca5a5;">Abbrechen</button>
+            </div>
+          </div>
+
+          <!-- STATUS & FORTSCHRITT -->
+          <div id="stems-status" style="margin-top: 12px; font-size: 0.84rem; color: #9fd8ff; font-weight: 600;"></div>
+          <div id="stems-bg-hint" style="display: none; margin-top: 6px; font-size: 0.78rem; color: #7ef9ff;">
+            💡 Läuft flüssig im Hintergrund — du kannst oben ganz normal weiter auf der Webseite stöbern (Links öffnen im neuen Tab, damit die Trennung weiterläuft &amp; automatisch gespeichert wird).
+          </div>
+          <div id="stems-progress-wrap" class="stems-progress-wrap">
+            <div id="stems-progress-bar" class="stems-progress-bar"></div>
+          </div>
+
+          <!-- ERGEBNIS: LIVE UMSCHALTEN & .WAV DOWNLOADS -->
+          <div id="stems-results-bar" style="display: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+            <div class="stems-toolbar" style="margin-top: 0;">
+              <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-dim);">DIREKT VERGLEICHEN &amp; ANHÖREN:</span>
+              <div class="stems-btn-group">
+                <button type="button" id="btn-hear-orig" class="stem-tab-btn is-active">▶ Original</button>
+                <button type="button" id="btn-hear-voc" class="stem-tab-btn voc">▶ Neue Version: Nur Vocals</button>
+                <button type="button" id="btn-hear-inst" class="stem-tab-btn inst">▶ Neue Version: Nur Melodie</button>
+                <button type="button" id="btn-hear-stop" class="stem-tab-btn" style="border-color: rgba(255,255,255,0.2);">■ Stopp</button>
+              </div>
+            </div>
+
+            <div class="stems-dl-grid" id="stems-dl-grid">
+              <div class="stems-dl-card" id="stems-dl-card-voc" style="border-color: rgba(236, 72, 153, 0.35);">
+                <strong style="color: #f472b6;">🎤 Nur Vocals / Stimme (.WAV)</strong>
+                <div class="stems-btn-group">
+                  <button type="button" id="btn-dl-voc-sel" class="btn btn-orange" style="flex: 1;">⬇ Markierten Teil (.WAV)</button>
+                  <button type="button" id="btn-dl-voc-all" class="btn btn-ghost" style="flex: 1;">⬇ Komplett (.WAV)</button>
+                </div>
+              </div>
+              <div class="stems-dl-card" id="stems-dl-card-inst" style="border-color: rgba(56, 189, 248, 0.35);">
+                <strong style="color: #38bdf8;">🎹 Nur Melodie / Instrumental (.WAV)</strong>
+                <div class="stems-btn-group">
+                  <button type="button" id="btn-dl-inst-sel" class="btn btn-cyan" style="flex: 1;">⬇ Markierten Teil (.WAV)</button>
+                  <button type="button" id="btn-dl-inst-all" class="btn btn-ghost" style="flex: 1;">⬇ Komplett (.WAV)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px;">
+        <a href="index.html" class="btn btn-ghost stems-back-link" style="text-decoration: none;">&larr; Zurück zum Studio</a>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
+  <script src="js/cloud.js?v=1.00"></script>
+  <script src="js/stems.js?v=1.00"></script>
+</body>
+</html>

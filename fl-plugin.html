@@ -57,22 +57,65 @@
         </a>
       </div>
 
-      <div class="subpage-grid" style="margin-top: 22px;">
-        <div class="subpage-tile">
-          <span class="pill-badge" style="align-self: flex-start;">SCHRITT 1</span>
-          <strong style="font-size: 1rem;">ZIP entpacken &amp; installieren</strong>
-          <span style="color: var(--text-dim); font-size: 0.85rem;">Rechtsklick auf <code>Install_VST3_Admin.bat</code> &rarr; <strong>Als Administrator ausführen</strong>.</span>
+      <!-- AUSFÜHRLICHE SCHRITT-FÜR-SCHRITT ANLEITUNG -->
+      <div style="margin-top: 24px;">
+        <h2 style="font-size: 1.15rem; margin-bottom: 10px; color: #ffffff;">📋 Genaue Schritt-für-Schritt Installations-Anleitung (FL Studio)</h2>
+        <div class="subpage-grid" style="margin-top: 10px;">
+          <div class="subpage-tile">
+            <span class="pill-badge" style="align-self: flex-start;">SCHRITT 1</span>
+            <strong style="font-size: 1rem;">FL Studio schließen &amp; ZIP entpacken</strong>
+            <span style="color: var(--text-dim); font-size: 0.85rem;">
+              Schließe FL Studio komplett. Mach danach einen <strong>Rechtsklick</strong> auf <code>SVENTEKK_KickBuilder_VST3.zip</code> &rarr; <strong>Alle extrahieren</strong>. <em>(Wichtig: Nicht direkt aus der ZIP-Datei starten!)</em>
+            </span>
+          </div>
+
+          <div class="subpage-tile">
+            <span class="pill-badge" style="align-self: flex-start;">SCHRITT 2</span>
+            <strong style="font-size: 1rem;">Plugin installieren</strong>
+            <span style="color: var(--text-dim); font-size: 0.85rem;">
+              Im entpackten Ordner Rechtsklick auf <code>Install_VST3_Admin.bat</code> &rarr; <strong>Als Administrator ausführen</strong> (warten bis <code>FERTIG!</code> dasteht).<br>
+              <em>Oder per Hand:</em> den Ordner <code>SVENTEKK Uptempo &amp; Hardtekk.vst3</code> nach <code>C:\Program Files\Common Files\VST3\</code> kopieren.
+            </span>
+          </div>
+
+          <div class="subpage-tile">
+            <span class="pill-badge" style="align-self: flex-start; border-color: rgba(255, 107, 0, 0.5); color: #ff9c59;">SCHRITT 3 · WICHTIG!</span>
+            <strong style="font-size: 1rem;">VST3-Pfad prüfen &amp; scannen</strong>
+            <span style="color: var(--text-dim); font-size: 0.85rem;">
+              FL Studio öffnen &rarr; <strong>Options &rarr; Manage plugins</strong> (Deutsch: <em>Optionen &rarr; Plugins verwalten</em>).<br>
+              Prüfe links unter <strong>Plugin search paths</strong>, ob <code>C:\Program Files\Common Files\VST3\</code> in der Liste steht! Falls nur <code>VST2</code> drinsteht: links auf das <strong>Ordner-Symbol mit +</strong> klicken und <code>C:\Program Files\Common Files\VST3</code> hinzufügen.<br>
+              Dann oben <strong>Verify plugins</strong> anhaken &rarr; <strong>Find installed plugins</strong> klicken.
+            </span>
+          </div>
+
+          <div class="subpage-tile">
+            <span class="pill-badge" style="align-self: flex-start; border-color: rgba(0, 240, 255, 0.45); color: #7ef9ff;">SCHRITT 4</span>
+            <strong style="font-size: 1rem;">Im Channel Rack öffnen &amp; einloggen</strong>
+            <span style="color: var(--text-dim); font-size: 0.85rem;">
+              Im <strong>Channel Rack</strong> auf das <strong>+</strong> klicken &rarr; <strong>More plugins…</strong> &rarr; <strong>SVENTEKK Uptempo &amp; Hardtekk</strong> (Typ <strong>VST3</strong>) auswählen <em>(nicht im Mixer – es ist ein Instrument/Generator)</em>.<br>
+              Danach im Plugin mit deinem SVENTEKK-Account anmelden und loslegen!
+            </span>
+          </div>
         </div>
-        <div class="subpage-tile">
-          <span class="pill-badge" style="align-self: flex-start;">SCHRITT 2</span>
-          <strong style="font-size: 1rem;">In FL Studio scannen</strong>
-          <span style="color: var(--text-dim); font-size: 0.85rem;">In FL Studio auf <strong>Options &rarr; Manage plugins &rarr; Find installed plugins</strong> klicken.</span>
-        </div>
-        <div class="subpage-tile">
-          <span class="pill-badge" style="align-self: flex-start;">SCHRITT 3</span>
-          <strong style="font-size: 1rem;">Einloggen &amp; Kicks bauen</strong>
-          <span style="color: var(--text-dim); font-size: 0.85rem;">Im Plugin mit deinem SVENTEKK-Account anmelden und direkt loslegen.</span>
-        </div>
+      </div>
+
+      <!-- HÄUFIGE PROBLEME & LÖSUNGEN -->
+      <div style="margin-top: 18px; padding: 16px; border-radius: 12px; background: rgba(255, 107, 0, 0.07); border: 1px solid rgba(255, 107, 0, 0.28);">
+        <strong style="display: block; font-size: 0.96rem; color: #ff9c59; margin-bottom: 8px;">🛠 Häufige Probleme &amp; schnelle Lösungen</strong>
+        <ul style="margin: 0; padding-left: 18px; color: var(--text-dim); font-size: 0.85rem; line-height: 1.65;">
+          <li>
+            <strong>Fehlermeldung „There was a problem opening the plugin onnxruntime“:</strong><br>
+            <code>onnxruntime</code> ist <em>kein</em> Plugin, sondern nur eine Hilfsdatei für die Stimmen-Trennung. Öffne stattdessen <strong>SVENTEKK Uptempo &amp; Hardtekk</strong> (Typ <strong>VST3</strong>).
+          </li>
+          <li>
+            <strong>„SVENTEKK Uptempo &amp; Hardtekk“ wird in der Suche gar nicht angezeigt:</strong><br>
+            In 99 % der Fälle fehlt links unter <strong>Plugin search paths</strong> der Ordner <code>C:\Program Files\Common Files\VST3\</code> (oft steht dort nur <code>VST2</code>). Füge den <code>VST3</code>-Ordner links über das <strong>Ordner-mit-+</strong>-Symbol hinzu, aktiviere <strong>Verify plugins</strong> und klicke nochmal auf <strong>Find installed plugins</strong>.
+          </li>
+          <li>
+            <strong>Plugin erscheint im Plugin Manager rot als „error“ oder startet nicht:</strong><br>
+            Auf manchen Windows-PCs fehlt eine kleine Standard-Systemdatei von Microsoft. Installiere einmal kurz die offizielle <a href="https://aka.ms/vs/17/release/vc_redist.x64.exe" target="_blank" rel="noopener noreferrer" style="color: #00f0ff; font-weight: 700;">Microsoft Visual C++ Redistributable (x64)</a>, starte FL Studio neu und scanne noch einmal.
+          </li>
+        </ul>
       </div>
 
       <div style="margin-top: 22px;">
